@@ -9,6 +9,7 @@ import {
   Layers3,
   Lightbulb,
   Save,
+  Sparkles,
   Workflow,
 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
@@ -29,7 +30,7 @@ import {
   competitorFormSchema,
   type CompetitorFormValues,
 } from '../lib/competitor-form-schema';
-import type { Competitor, CompetitorInput, MetaResponse } from '../lib/types';
+import type { Competitor, CompetitorInput, ExtractedMetadata, MetaResponse } from '../lib/types';
 import { cn } from '../lib/utils';
 
 function toFormValues(competitor: Competitor): CompetitorFormValues {
@@ -158,6 +159,9 @@ function CompetitorForm({ competitorId, initial }: CompetitorFormProps) {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [extracting, setExtracting] = useState(false);
+  const [extractedData, setExtractedData] = useState<ExtractedMetadata | null>(null);
+  const [extractError, setExtractError] = useState<string | null>(null);
 
   const { data: meta } = useApiQuery<MetaResponse>((signal) => metaApi.get(signal), []);
 
@@ -227,6 +231,63 @@ function CompetitorForm({ competitorId, initial }: CompetitorFormProps) {
   const cancelTo = competitorId ? `/competitors/${competitorId}` : '/competitors';
   const serviceSuggestions = meta?.services.map((item) => item.name) ?? [];
   const technologySuggestions = meta?.technologies.map((item) => item.name) ?? [];
+
+  const handleExtract = async () => {
+    const url = values.website.trim();
+    if (!url) {
+      setExtractError('Enter a website URL first');
+      return;
+    }
+
+    setExtracting(true);
+    setExtractError(null);
+    setExtractedData(null);
+
+    try {
+      const extracted = await competitorsApi.extract(url);
+      setExtractedData(extracted);
+      toast.push({
+        tone: 'success',
+        title: 'Metadata extracted',
+        description: 'Review the extracted fields below, then apply them to the form.',
+      });
+    } catch (requestError) {
+      if (requestError instanceof ApiError) {
+        setExtractError(requestError.message);
+      } else {
+        setExtractError('An unexpected error occurred during extraction.');
+      }
+    } finally {
+      setExtracting(false);
+    }
+  };
+
+  const applyExtracted = () => {
+    if (!extractedData) return;
+
+    setValues((prev) => ({
+      ...prev,
+      name: extractedData.name ?? prev.name,
+      website: extractedData.website ?? prev.website,
+      industry: extractedData.industry ?? prev.industry,
+      location: extractedData.location ?? prev.location,
+      description: extractedData.description ?? prev.description,
+      services: extractedData.services.length > 0
+        ? [...new Set([...prev.services, ...extractedData.services])]
+        : prev.services,
+      technologies: extractedData.technologies.length > 0
+        ? [...new Set([...prev.technologies, ...extractedData.technologies])]
+        : prev.technologies,
+    }));
+
+    toast.push({
+      tone: 'success',
+      title: 'Fields populated',
+      description: 'Review and edit the extracted data before saving.',
+    });
+    setExtractedData(null);
+    setExtractError(null);
+  };
 
   return (
     <div className="space-y-5">
@@ -303,24 +364,135 @@ function CompetitorForm({ competitorId, initial }: CompetitorFormProps) {
                     error={errors.website}
                     hint="Public homepage. https:// is added automatically."
                   >
-                    <Input
-                      id="website"
-                      value={values.website}
-                      onChange={(event) => setField('website', event.target.value)}
-                      placeholder="acme.com"
-                      invalid={Boolean(errors.website)}
-                      inputMode="url"
-                      autoComplete="url"
-                    />
-                  </Field>
+                    <div className="flex gap-2">
+                      <Input
+                        id="website"
+                        value={values.website}
+                        onChange={(event) => setField('website', event.target.value)}
+                        placeholder="acme.com"
+                        invalid={Boolean(errors.website)}
+                        inputMode="url"
+                        autoComplete="url"
+                        className="flex-1"
+                      />
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        size="icon"
+                        onClick={handleExtract}
+                        loading={extracting}
+                        disabled={extracting || !values.website.trim()}
+                        aria-label="Extract metadata from website"
+                        title="Extract metadata from website (Sparkles icon)"
+                      >
+                        <Sparkles className="h-4 w-4" aria-hidden="true" />
+                      </Button>
+                    </div>
+                                    </Field>
 
-                  <Field
-                    label="Industry"
-                    htmlFor="industry"
-                    required
-                    error={errors.industry}
-                    hint="Pick an existing category or create a new one."
-                  >
+                  {extractedData && (
+                    <Card className="border-brand-400/30 bg-brand-400/[0.03]">
+                      <CardContent>
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="flex items-center gap-2">
+                            <Sparkles className="h-4 w-4 text-brand-300" aria-hidden="true" />
+                            <div>
+                              <h3 className="font-display text-sm font-semibold text-ink">Extracted metadata ready</h3>
+                              <p className="text-[11px] text-muted">Review and apply the data extracted from <code className="text-brand-300">{values.website}</code></p>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2 shrink-0">
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => { setExtractedData(null); setExtractError(null); }}
+                            >
+                              Dismiss
+                            </Button>
+                            <Button
+                              variant="primary"
+                              size="sm"
+                              onClick={applyExtracted}
+                            >
+                              <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                              Apply to form
+                            </Button>
+                          </div>
+                        </div>
+
+                        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                          {extractedData.name && (
+                            <div className="space-y-1">
+                              <p className="text-[10px] font-medium text-muted uppercase tracking-wide">Company name</p>
+                              <p className="text-sm text-ink">{extractedData.name}</p>
+                            </div>
+                          )}
+                          {extractedData.website && (
+                            <div className="space-y-1">
+                              <p className="text-[10px] font-medium text-muted uppercase tracking-wide">Website</p>
+                              <p className="text-sm text-ink font-mono">{extractedData.website}</p>
+                            </div>
+                          )}
+                          {extractedData.industry && (
+                            <div className="space-y-1">
+                              <p className="text-[10px] font-medium text-muted uppercase tracking-wide">Industry</p>
+                              <p className="text-sm text-ink">{extractedData.industry}</p>
+                            </div>
+                          )}
+                          {extractedData.location && (
+                            <div className="space-y-1">
+                              <p className="text-[10px] font-medium text-muted uppercase tracking-wide">Location</p>
+                              <p className="text-sm text-ink">{extractedData.location}</p>
+                            </div>
+                          )}
+                          {extractedData.description && (
+                            <div className="sm:col-span-2 space-y-1">
+                              <p className="text-[10px] font-medium text-muted uppercase tracking-wide">Description</p>
+                              <p className="text-sm text-ink-soft line-clamp-2">{extractedData.description}</p>
+                            </div>
+                          )}
+                          {extractedData.services.length > 0 && (
+                            <div className="sm:col-span-2 space-y-1">
+                              <p className="text-[10px] font-medium text-muted uppercase tracking-wide">Services ({extractedData.services.length})</p>
+                              <div className="flex flex-wrap gap-1.5">
+                                {extractedData.services.slice(0, 10).map((service) => (
+                                  <span key={service} className="px-2 py-0.5 text-[10px] rounded border border-white/[0.08] bg-white/[0.03] text-ink-soft">{service}</span>
+                                ))}
+                                {extractedData.services.length > 10 && (
+                                  <span className="px-2 py-0.5 text-[10px] rounded border border-white/[0.08] bg-white/[0.03] text-muted">+{extractedData.services.length - 10} more</span>
+                                )}
+                              </div>
+                            </div>
+                          )}
+                          {extractedData.technologies.length > 0 && (
+                            <div className="sm:col-span-2 space-y-1">
+                              <p className="text-[10px] font-medium text-muted uppercase tracking-wide">Technologies ({extractedData.technologies.length})</p>
+                              <div className="flex flex-wrap gap-1.5">
+                                {extractedData.technologies.slice(0, 10).map((tech) => (
+                                  <span key={tech} className="px-2 py-0.5 text-[10px] rounded border border-white/[0.08] bg-white/[0.03] text-ink-soft">{tech}</span>
+                                ))}
+                                {extractedData.technologies.length > 10 && (
+                                  <span className="px-2 py-0.5 text-[10px] rounded border border-white/[0.08] bg-white/[0.03] text-muted">+{extractedData.technologies.length - 10} more</span>
+                                )}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  )}
+
+                  {extractError && (
+                    <div
+                      role="alert"
+                      className="flex items-center gap-2 rounded-xl border border-rose-500/20 bg-rose-500/[0.06] p-3"
+                    >
+                      <AlertCircle className="h-4 w-4 shrink-0 text-rose-300" aria-hidden="true" />
+                      <p className="text-xs text-rose-100/90">{extractError}</p>
+                    </div>
+                  )}
+
+                  <Field label="Industry" htmlFor="industry" required error={errors.industry} hint="Pick an existing category or create a new one.">
                     <Input
                       id="industry"
                       value={values.industry}

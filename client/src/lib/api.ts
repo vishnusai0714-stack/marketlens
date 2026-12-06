@@ -6,6 +6,7 @@ import type {
   CompetitorListResponse,
   CompetitorQuery,
   DashboardStats,
+  ExtractedMetadata,
   MetaResponse,
 } from './types';
 
@@ -113,6 +114,12 @@ export const competitorsApi = {
   },
   remove(id: string) {
     return request<void>(`/competitors/${encodeURIComponent(id)}`, { method: 'DELETE' });
+  },
+  extract(url: string) {
+    return request<ExtractedMetadata>('/competitors/extract', {
+      method: 'POST',
+      body: JSON.stringify({ url }),
+    });
   },
 };
 

@@ -5,8 +5,10 @@ import {
   competitorIdParamSchema,
   competitorListQuerySchema,
   createCompetitorSchema,
+  extractFromUrlSchema,
   updateCompetitorSchema,
 } from './competitor.schemas.js';
+import { extractFromUrl } from './extraction.service.js';
 import {
   createCompetitor,
   deleteCompetitor,
@@ -44,4 +46,10 @@ export const remove = asyncHandler(async (req: Request, res: Response) => {
   const { id } = parseInput(competitorIdParamSchema, req.params);
   await deleteCompetitor(id);
   res.status(204).send();
+});
+
+export const extract = asyncHandler(async (req: Request, res: Response) => {
+  const { url } = parseInput(extractFromUrlSchema, req.body);
+  const extracted = await extractFromUrl(url);
+  res.json({ data: extracted });
 });

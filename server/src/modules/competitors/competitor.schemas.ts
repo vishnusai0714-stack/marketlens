@@ -101,6 +101,15 @@ export const competitorListQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(50).default(10),
 });
 
+export const extractFromUrlSchema = z.object({
+  url: z
+    .string()
+    .trim()
+    .min(4, 'URL is required')
+    .max(2048, 'URL must be 2048 characters or fewer')
+    .url('Enter a valid URL, e.g. https://acme.com'),
+});
+
 export const competitorIdParamSchema = z.object({
   id: z.string().trim().min(5).max(64),
 });
@@ -108,3 +117,4 @@ export const competitorIdParamSchema = z.object({
 export type CreateCompetitorInput = z.infer<typeof createCompetitorSchema>;
 export type UpdateCompetitorInput = z.infer<typeof updateCompetitorSchema>;
 export type CompetitorListQuery = z.infer<typeof competitorListQuerySchema>;
+export type ExtractFromUrlInput = z.infer<typeof extractFromUrlSchema>;

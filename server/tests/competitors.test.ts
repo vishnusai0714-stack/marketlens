@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { api, competitorPayload, createCompetitor, resetDatabase } from './helpers.js';
 
 beforeEach(resetDatabase);
@@ -374,5 +374,162 @@ describe('DELETE /api/competitors/:id', () => {
     const meta = await api.get('/api/meta');
     const industries = meta.body.data.industries as { name: string }[];
     expect(industries.find((industry) => industry.name === 'Market Research')).toBeUndefined();
+  });
+});
+
+describe('POST /api/competitors/extract', () => {
+  const sampleHtml = `
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+      <title>Acme Labs | AI-Powered Market Intelligence</title>
+      <meta name="description" content="Acme Labs provides cutting-edge market intelligence for B2B teams." />
+      <meta name="keywords" content="market intelligence, competitive analysis, API, SaaS" />
+      <meta property="og:title" content="Acme Labs" />
+      <meta property="og:description" content="The leading platform for market intelligence." />
+      <meta property="og:site_name" content="Acme Labs" />
+      <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": "Acme Labs Inc.",
+        "url": "https://acme-labs.com",
+        "description": "Acme Labs provides cutting-edge market intelligence for B2B teams.",
+        "location": "San Francisco, CA",
+        "areaServed": "Global"
+      }
+      </script>
+      <script src="https://cdn.tailwindcss.com"></script>
+      <script src="/_next/static/chunks/main.js"></script>
+    </head>
+    <body>Content</body>
+    </html>
+  `;
+
+  it('extracts metadata from a valid URL with full HTML', async () => {
+    // Mock global fetch
+    const originalFetch = global.fetch;
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      headers: { get: () => 'text/html; charset=utf-8' },
+      text: () => Promise.resolve(sampleHtml),
+    });
+
+    const response = await api
+      .post('/api/competitors/extract')
+      .send({ url: 'https://acme-labs.com' });
+
+    global.fetch = originalFetch;
+
+    expect(response.status).toBe(200);
+    expect(response.body.data).toMatchObject({
+      name: 'Acme Labs Inc.',
+      website: 'https://acme-labs.com',
+      location: 'San Francisco, CA',
+      description: 'Acme Labs provides cutting-edge market intelligence for B2B teams.',
+      industry: null,
+    });
+    expect(response.body.data.services).toEqual(
+      expect.arrayContaining(['market intelligence', 'competitive analysis', 'API', 'SaaS']),
+    );
+    expect(response.body.data.technologies).toEqual(
+      expect.arrayContaining(['Tailwind CSS', 'Next.js']),
+    );
+    expect(response.body.data.raw.jsonLd).toHaveLength(1);
+    expect(response.body.data.raw.htmlLang).toBe('en');
+  });
+
+  it('rejects invalid URL format', async () => {
+    const response = await api
+      .post('/api/competitors/extract')
+      .send({ url: 'not-a-valid-url' });
+
+    expect(response.status).toBe(422);
+    expect(response.body.error.code).toBe('VALIDATION_ERROR');
+    expect(response.body.error.details[0].path).toBe('url');
+  });
+
+  it('rejects missing URL', async () => {
+    const response = await api.post('/api/competitors/extract').send({});
+
+    expect(response.status).toBe(422);
+    expect(response.body.error.code).toBe('VALIDATION_ERROR');
+  });
+
+  it('handles non-HTML responses', async () => {
+    const originalFetch = global.fetch;
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      headers: { get: () => 'application/json' },
+      text: () => Promise.resolve('{"data": "test"}'),
+    });
+
+    const response = await api
+      .post('/api/competitors/extract')
+      .send({ url: 'https://api.example.com/data' });
+
+    global.fetch = originalFetch;
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe('BAD_REQUEST');
+    expect(response.body.error.message).toContain('HTML');
+  });
+
+  it('handles fetch errors gracefully', async () => {
+    const originalFetch = global.fetch;
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 404,
+      statusText: 'Not Found',
+      headers: { get: () => 'text/html' },
+      text: () => Promise.resolve('<html><body>Not Found</body></html>'),
+    });
+
+    const response = await api
+      .post('/api/competitors/extract')
+      .send({ url: 'https://example.com/notfound' });
+
+    global.fetch = originalFetch;
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe('BAD_REQUEST');
+    expect(response.body.error.message).toContain('404');
+  });
+
+  it('handles timeout', async () => {
+    const originalFetch = global.fetch;
+    global.fetch = vi.fn().mockImplementation(() =>
+      new Promise((_, reject) => setTimeout(() => reject(new DOMException('Aborted', 'AbortError')), 50)),
+    );
+
+    const response = await api
+      .post('/api/competitors/extract')
+      .send({ url: 'https://slow.example.com' });
+
+    global.fetch = originalFetch;
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe('BAD_REQUEST');
+    expect(response.body.error.message).toContain('timed out');
+  });
+
+  it('handles oversized content', async () => {
+    const originalFetch = global.fetch;
+    const largeHtml = '<html><body>' + 'x'.repeat(2_000_000) + '</body></html>';
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      headers: { get: () => 'text/html' },
+      text: () => Promise.resolve(largeHtml),
+    });
+
+    const response = await api
+      .post('/api/competitors/extract')
+      .send({ url: 'https://large.example.com' });
+
+    global.fetch = originalFetch;
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe('BAD_REQUEST');
+    expect(response.body.error.message).toContain('exceeds maximum size');
   });
 });

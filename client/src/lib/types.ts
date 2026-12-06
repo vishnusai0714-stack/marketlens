@@ -116,6 +116,26 @@ export interface ComparisonResult {
   };
 }
 
+export interface ExtractedMetadata {
+  name: string | null;
+  website: string | null;
+  industry: string | null;
+  location: string | null;
+  description: string | null;
+  services: string[];
+  technologies: string[];
+  raw: {
+    title: string | null;
+    metaDescription: string | null;
+    ogTitle: string | null;
+    ogDescription: string | null;
+    ogSiteName: string | null;
+    jsonLd: Record<string, unknown>[];
+    htmlLang: string | null;
+    techHints: string[];
+  };
+}
+
 export interface ApiErrorDetail {
   path: string;
   message: string;
