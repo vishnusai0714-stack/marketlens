@@ -10,6 +10,9 @@ const DashboardPage = lazy(() =>
 const CompetitorsPage = lazy(() =>
   import('./pages/competitors-page').then((module) => ({ default: module.CompetitorsPage })),
 );
+const ComparisonPage = lazy(() =>
+  import('./pages/comparison-page').then((module) => ({ default: module.ComparisonPage })),
+);
 const CompetitorDetailPage = lazy(() =>
   import('./pages/competitor-detail-page').then((module) => ({
     default: module.CompetitorDetailPage,
@@ -32,6 +35,7 @@ export function App() {
           <Route element={<AppShell />}>
             <Route index element={<DashboardPage />} />
             <Route path="competitors" element={<CompetitorsPage />} />
+            <Route path="compare" element={<ComparisonPage />} />
             <Route path="competitors/new" element={<CompetitorFormPage />} />
             <Route path="competitors/:id" element={<CompetitorDetailPage />} />
             <Route path="competitors/:id/edit" element={<CompetitorFormPage />} />

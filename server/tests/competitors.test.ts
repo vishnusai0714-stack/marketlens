@@ -98,14 +98,12 @@ describe('POST /api/competitors', () => {
   it('rejects a duplicate website even when written differently', async () => {
     await createCompetitor(1);
 
-    const response = await api
-      .post('/api/competitors')
-      .send(
-        competitorPayload(2, {
-          name: 'Different Company',
-          website: 'http://acme-labs-1.com/',
-        }),
-      );
+    const response = await api.post('/api/competitors').send(
+      competitorPayload(2, {
+        name: 'Different Company',
+        website: 'http://acme-labs-1.com/',
+      }),
+    );
 
     expect(response.status).toBe(409);
     expect(response.body.error.details[0].path).toBe('website');
@@ -261,14 +259,12 @@ describe('PATCH /api/competitors/:id', () => {
 
   it('moves a competitor to a new industry and replaces tags', async () => {
     const created = await createCompetitor(1);
-    const response = await api
-      .patch(`/api/competitors/${String(created.id)}`)
-      .send({
-        industry: 'Healthtech',
-        services: [],
-        technologies: ['Vue'],
-        website: 'https://acme-new-domain.com',
-      });
+    const response = await api.patch(`/api/competitors/${String(created.id)}`).send({
+      industry: 'Healthtech',
+      services: [],
+      technologies: ['Vue'],
+      website: 'https://acme-new-domain.com',
+    });
 
     expect(response.status).toBe(200);
     expect(response.body.data.industry.name).toBe('Healthtech');
@@ -280,7 +276,15 @@ describe('PATCH /api/competitors/:id', () => {
 
     const meta = await api.get('/api/meta');
     const industries = meta.body.data.industries.map((item: { name: string }) => item.name);
+    const services = meta.body.data.services.map((item: { name: string }) => item.name);
+    const technologies = meta.body.data.technologies.map((item: { name: string }) => item.name);
     expect(industries).toContain('Healthtech');
+    expect(industries).not.toContain('Fintech');
+    expect(services).not.toContain('Market Intelligence');
+    expect(services).not.toContain('API Access');
+    expect(technologies).not.toContain('React');
+    expect(technologies).not.toContain('PostgreSQL');
+    expect(technologies).toContain('Vue');
   });
 
   it('allows a competitor to change the casing of its own name', async () => {
@@ -351,6 +355,7 @@ describe('DELETE /api/competitors/:id', () => {
     await api.delete(`/api/competitors/${String(first.id)}`);
 
     const meta = await api.get('/api/meta');
+    const industries = meta.body.data.industries as { name: string; count: number }[];
     const services = meta.body.data.services as { name: string; count: number }[];
     const technologies = meta.body.data.technologies as { name: string; count: number }[];
 
@@ -358,5 +363,16 @@ describe('DELETE /api/competitors/:id', () => {
     expect(services.find((service) => service.name === 'Fraud Detection')).toBeUndefined();
     expect(technologies.find((technology) => technology.name === 'Rust')).toBeUndefined();
     expect(technologies.find((technology) => technology.name === 'React')?.count).toBe(1);
+    expect(industries.find((industry) => industry.name === 'Fintech')?.count).toBe(1);
+  });
+
+  it('removes an industry once its last competitor is deleted', async () => {
+    const created = await createCompetitor(1, { industry: 'Market Research' });
+
+    await api.delete(`/api/competitors/${String(created.id)}`);
+
+    const meta = await api.get('/api/meta');
+    const industries = meta.body.data.industries as { name: string }[];
+    expect(industries.find((industry) => industry.name === 'Market Research')).toBeUndefined();
   });
 });

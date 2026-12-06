@@ -1,5 +1,6 @@
 import type {
   ApiErrorDetail,
+  ComparisonResult,
   Competitor,
   CompetitorInput,
   CompetitorListResponse,
@@ -62,9 +63,10 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 
   if (response.status === 204) return undefined as T;
 
-  const payload = (await response.json().catch(() => null)) as
-    | { data?: T; error?: { message?: string; code?: string; details?: ApiErrorDetail[]; requestId?: string } }
-    | null;
+  const payload = (await response.json().catch(() => null)) as {
+    data?: T;
+    error?: { message?: string; code?: string; details?: ApiErrorDetail[]; requestId?: string };
+  } | null;
 
   if (!response.ok) {
     const error = payload?.error;
@@ -150,6 +152,14 @@ async function requestWithMeta<T>(path: string, signal?: AbortSignal): Promise<T
 
   return payload as T;
 }
+
+export const comparisonApi = {
+  get(ids: string[], signal?: AbortSignal) {
+    return request<ComparisonResult>(`/comparison?ids=${encodeURIComponent(ids.join(','))}`, {
+      signal,
+    });
+  },
+};
 
 export const metaApi = {
   get(signal?: AbortSignal) {

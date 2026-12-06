@@ -86,6 +86,36 @@ export interface CompetitorQuery {
   limit?: number;
 }
 
+export interface ComparisonTag {
+  id: string;
+  name: string;
+  competitorIds: string[];
+  shared: boolean;
+  uniqueTo: string | null;
+}
+
+export interface ComparisonIndustry {
+  id: string;
+  name: string;
+  competitorIds: string[];
+  shared: boolean;
+}
+
+export interface ComparisonResult {
+  competitors: Competitor[];
+  services: ComparisonTag[];
+  technologies: ComparisonTag[];
+  industries: ComparisonIndustry[];
+  summary: {
+    competitorCount: number;
+    sharedServiceCount: number;
+    uniqueServiceCount: number;
+    sharedTechnologyCount: number;
+    uniqueTechnologyCount: number;
+    commonIndustries: ComparisonIndustry[];
+  };
+}
+
 export interface ApiErrorDetail {
   path: string;
   message: string;

@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { comparisonRouter } from '../modules/comparison/comparison.routes.js';
 import { healthRouter } from '../modules/health/health.routes.js';
 import { competitorRouter } from '../modules/competitors/competitor.routes.js';
 import { metaRouter } from '../modules/meta/meta.routes.js';
@@ -13,6 +14,7 @@ apiRouter.get('/', (_req, res) => {
     endpoints: {
       health: '/api/health',
       competitors: '/api/competitors',
+      comparison: '/api/comparison',
       meta: '/api/meta',
       stats: '/api/stats',
     },
@@ -21,5 +23,6 @@ apiRouter.get('/', (_req, res) => {
 
 apiRouter.use('/health', healthRouter);
 apiRouter.use('/competitors', competitorRouter);
+apiRouter.use('/comparison', comparisonRouter);
 apiRouter.use('/meta', metaRouter);
 apiRouter.use('/stats', statsRouter);

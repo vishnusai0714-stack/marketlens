@@ -112,10 +112,7 @@ function nestedTechnologyCreates(technologies: string[]) {
   }));
 }
 
-async function upsertIndustry(
-  tx: Prisma.TransactionClient,
-  name: string,
-): Promise<{ id: string }> {
+async function upsertIndustry(tx: Prisma.TransactionClient, name: string): Promise<{ id: string }> {
   const nameKey = toNameKey(name);
   return tx.industry.upsert({
     where: { nameKey },
@@ -123,6 +120,26 @@ async function upsertIndustry(
     create: { name: name.trim(), nameKey },
     select: { id: true },
   });
+}
+
+/**
+ * Catalog rows are created on demand, so they must be removed again once no
+ * competitor references them. Otherwise deleted/renamed tags linger in the
+ * filter options and inflate catalog counts.
+ */
+async function pruneUnusedCatalogs(
+  tx: Prisma.TransactionClient,
+  scope: { industries: boolean; services: boolean; technologies: boolean },
+): Promise<void> {
+  if (scope.services) {
+    await tx.service.deleteMany({ where: { competitors: { none: {} } } });
+  }
+  if (scope.technologies) {
+    await tx.technology.deleteMany({ where: { competitors: { none: {} } } });
+  }
+  if (scope.industries) {
+    await tx.industry.deleteMany({ where: { competitors: { none: {} } } });
+  }
 }
 
 export async function listCompetitors(query: CompetitorListQuery) {
@@ -165,6 +182,25 @@ export async function getCompetitor(id: string): Promise<CompetitorDto> {
   return serialize(record);
 }
 
+/**
+ * Fetches competitors for comparison while preserving the caller's order.
+ * Missing IDs are omitted; the comparison service reports them together.
+ */
+export async function getCompetitorsByIds(ids: string[]): Promise<CompetitorDto[]> {
+  if (ids.length === 0) return [];
+
+  const records = await prisma.competitor.findMany({
+    where: { id: { in: ids } },
+    include: competitorInclude,
+  });
+  const byId = new Map(records.map((record) => [record.id, serialize(record)]));
+
+  return ids.flatMap((id) => {
+    const competitor = byId.get(id);
+    return competitor ? [competitor] : [];
+  });
+}
+
 export async function createCompetitor(input: CreateCompetitorInput): Promise<CompetitorDto> {
   const record = await prisma.$transaction(async (tx) => {
     const industry = await upsertIndustry(tx, input.industry);
@@ -197,7 +233,7 @@ export async function updateCompetitor(
   const record = await prisma.$transaction(async (tx) => {
     const industry = input.industry ? await upsertIndustry(tx, input.industry) : null;
 
-    return tx.competitor.update({
+    const updated = await tx.competitor.update({
       where: { id },
       data: {
         ...(input.name !== undefined && { name: input.name, nameKey: toNameKey(input.name) }),
@@ -220,6 +256,14 @@ export async function updateCompetitor(
       },
       include: competitorInclude,
     });
+
+    await pruneUnusedCatalogs(tx, {
+      industries: input.industry !== undefined,
+      services: input.services !== undefined,
+      technologies: input.technologies !== undefined,
+    });
+
+    return updated;
   });
 
   return serialize(record);
@@ -233,7 +277,10 @@ export async function deleteCompetitor(id: string): Promise<void> {
     await tx.competitor.delete({ where: { id } });
 
     // Keep the catalog clean when the last competitor using a tag is removed.
-    await tx.service.deleteMany({ where: { competitors: { none: {} } } });
-    await tx.technology.deleteMany({ where: { competitors: { none: {} } } });
+    await pruneUnusedCatalogs(tx, {
+      industries: true,
+      services: true,
+      technologies: true,
+    });
   });
 }

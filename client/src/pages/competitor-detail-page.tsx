@@ -347,14 +347,22 @@ export function CompetitorDetailPage() {
                   <GitCompareArrows className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <p className="text-xs font-medium text-ink">Service comparison</p>
-                <Badge variant="muted" className="ml-auto">
-                  Phase 2
+                <Badge variant="brand" className="ml-auto">
+                  Live
                 </Badge>
               </div>
               <p className="mt-3 text-xs leading-5 text-muted">
-                Side-by-side service and technology comparison is next on the roadmap. The data
-                captured here is already normalised for it.
+                Compare this competitor's services and technologies side by side with others.
               </p>
+              <div className="mt-4">
+                <Link
+                  to={`/compare?ids=${competitor.id}`}
+                  className={buttonStyles({ variant: 'secondary', size: 'sm' })}
+                >
+                  <GitCompareArrows className="h-3.5 w-3.5" aria-hidden="true" />
+                  Open in comparison
+                </Link>
+              </div>
             </CardContent>
           </Card>
         </div>

@@ -27,7 +27,7 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
     items: [
       { label: 'Dashboard', to: '/', icon: LayoutDashboard, end: true },
       { label: 'Competitors', to: '/competitors', icon: Building2 },
-      { label: 'Compare', icon: GitCompareArrows, soon: true },
+      { label: 'Compare', to: '/compare', icon: GitCompareArrows },
       { label: 'Research', icon: NotebookPen, soon: true },
     ],
   },
@@ -91,7 +91,11 @@ export function Sidebar({ open, onClose }: SidebarProps) {
                       className="flex cursor-not-allowed items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium text-muted/45"
                       title="Available in a later phase"
                     >
-                      <item.icon className="h-[17px] w-[17px]" strokeWidth={1.7} aria-hidden="true" />
+                      <item.icon
+                        className="h-[17px] w-[17px]"
+                        strokeWidth={1.7}
+                        aria-hidden="true"
+                      />
                       <span>{item.label}</span>
                       <span className="ml-auto rounded border border-white/[0.07] px-1.5 py-0.5 text-[9px] font-medium tracking-wide text-muted/50 uppercase">
                         Soon
@@ -150,19 +154,19 @@ export function Sidebar({ open, onClose }: SidebarProps) {
           <div className="rounded-xl border border-white/[0.07] bg-white/[0.025] p-3.5">
             <div className="flex items-center justify-between">
               <span className="text-[9px] font-semibold tracking-[0.16em] text-muted/70 uppercase">
-                Phase 01
+                Phase 02
               </span>
               <span className="flex items-center gap-1.5 text-[10px] font-medium text-brand-300">
                 <span className="h-1.5 w-1.5 rounded-full bg-brand-400 shadow-[0_0_6px_rgba(79,227,193,0.8)]" />
                 Live
               </span>
             </div>
-            <p className="mt-2 text-xs font-medium text-ink-soft">Competitor intelligence</p>
+            <p className="mt-2 text-xs font-medium text-ink-soft">Market intelligence</p>
             <div className="mt-2.5 h-1 overflow-hidden rounded-full bg-white/[0.07]">
-              <div className="h-full w-1/5 rounded-full bg-gradient-to-r from-brand-500 to-brand-300" />
+              <div className="h-full w-2/5 rounded-full bg-gradient-to-r from-brand-500 to-brand-300" />
             </div>
             <p className="mt-2 text-[10px] leading-4 text-muted">
-              Profiles, search and reporting foundations.
+              Profiles, comparison and reporting foundations.
             </p>
           </div>
 
