@@ -1,0 +1,35 @@
+# Dependencies
+node_modules/
+
+# Builds
+dist/
+build/
+*.tsbuildinfo
+
+# Environment files — never commit credentials
+.env
+.env.*
+!.env.example
+!.env.test.example
+
+# Prisma generated client
+server/src/generated/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Test artefacts
+coverage/
+playwright-report/
+test-results/
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+
+# Docker
+docker/data/

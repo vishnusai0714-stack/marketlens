@@ -1,0 +1,88 @@
+// MarketLens — Phase 1 domain schema.
+// Catalogs (industries, services, technologies) are normalised so they can power
+// comparison, filtering and future trend/opportunity modules without duplicating data.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Industry {
+  id          String       @id @default(cuid())
+  name        String
+  /// Lower-cased lookup key used to enforce case-insensitive uniqueness in Postgres.
+  nameKey     String       @unique
+  competitors Competitor[]
+  createdAt   DateTime     @default(now()) @map("created_at")
+  updatedAt   DateTime     @updatedAt @map("updated_at")
+
+  @@map("industries")
+}
+
+model Competitor {
+  id           String                 @id @default(cuid())
+  name         String
+  nameKey      String                 @unique
+  website      String                 @unique
+  location     String
+  description  String                 @db.Text
+  industryId   String                 @map("industry_id")
+  industry     Industry               @relation(fields: [industryId], references: [id], onDelete: Restrict)
+  services     CompetitorService[]
+  technologies CompetitorTechnology[]
+  createdAt    DateTime               @default(now()) @map("created_at")
+  updatedAt    DateTime               @updatedAt @map("updated_at")
+
+  @@index([industryId])
+  @@index([createdAt])
+  @@map("competitors")
+}
+
+model Service {
+  id          String              @id @default(cuid())
+  name        String
+  nameKey     String              @unique
+  competitors CompetitorService[]
+  createdAt   DateTime            @default(now()) @map("created_at")
+  updatedAt   DateTime            @updatedAt @map("updated_at")
+
+  @@map("services")
+}
+
+model Technology {
+  id          String                 @id @default(cuid())
+  name        String
+  nameKey     String                 @unique
+  competitors CompetitorTechnology[]
+  createdAt   DateTime               @default(now()) @map("created_at")
+  updatedAt   DateTime               @updatedAt @map("updated_at")
+
+  @@map("technologies")
+}
+
+model CompetitorService {
+  competitorId String
+  serviceId    String
+  notes        String?  @db.Text
+  competitor   Competitor @relation(fields: [competitorId], references: [id], onDelete: Cascade)
+  service      Service    @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  @@id([competitorId, serviceId])
+  @@index([serviceId])
+  @@map("competitor_services")
+}
+
+model CompetitorTechnology {
+  competitorId String
+  technologyId String
+  competitor   Competitor @relation(fields: [competitorId], references: [id], onDelete: Cascade)
+  technology   Technology @relation(fields: [technologyId], references: [id], onDelete: Cascade)
+
+  @@id([competitorId, technologyId])
+  @@index([technologyId])
+  @@map("competitor_technologies")
+}
