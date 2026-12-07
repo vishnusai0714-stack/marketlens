@@ -19,6 +19,9 @@ server/src/generated/
 *.log
 npm-debug.log*
 
+# Runtime uploads (research attachments written during local use and tests)
+server/uploads/
+
 # Test artefacts
 coverage/
 playwright-report/

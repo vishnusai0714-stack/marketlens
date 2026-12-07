@@ -2,10 +2,10 @@
 
 **Competitor & market research intelligence for BASIXERA TECH.**
 
-MarketLens is an internal research workspace that turns scattered competitor information into a structured, queryable market map. This repository contains **Phase 2**: the platform foundation, the complete Competitor Profiles module and the Service Comparison workspace.
+MarketLens is an internal research workspace that turns scattered competitor information into a structured, queryable market map. This repository contains all six phases: the platform foundation, competitor profiles and comparison, website extraction, the research workspace, market intelligence and reports/export.
 
 ![Stack](https://img.shields.io/badge/stack-React%20%2B%20TypeScript%20%2B%20Express%20%2B%20PostgreSQL-4fe3c1)
-![Phase](https://img.shields.io/badge/phase-02%20%C2%B7%20service%20comparison-4fe3c1)
+![Phase](https://img.shields.io/badge/phase-06%20%C2%B7%20reports%20%26%20export-4fe3c1)
 
 ---
 
@@ -182,6 +182,19 @@ All routes are prefixed with `/api`. JSON in, JSON out.
 | `GET`    | `/api/comparison`      | Compare saved competitors by services and technologies            |
 | `GET`    | `/api/meta`            | Industry, service and technology catalogs with counts             |
 | `GET`    | `/api/stats`           | Dashboard totals, industry density, top services, recent profiles |
+| `GET/POST` | `/api/market-trends`  | List or create market trends                                     |
+| `GET/PATCH/DELETE` | `/api/market-trends/:id` | Trend detail, update and delete                          |
+| `GET/POST` | `/api/trend-observations` | Historical trend observations                                 |
+| `GET`    | `/api/category-intelligence/*` | Industries, distribution, services, technologies, gaps, summaries |
+| `GET/POST` | `/api/opportunities`  | Opportunity register list and create                             |
+| `GET/PATCH/DELETE` | `/api/opportunities/:id` | Opportunity detail, update and delete                        |
+| `POST`   | `/api/opportunities/scoring/:id/score` | Deterministic opportunity scoring                 |
+| `GET`    | `/api/opportunities/scoring/:id/history` | Preserved score history                          |
+| `GET`    | `/api/market-intelligence/*` | Dashboard stats, distributions, activity and top opportunities |
+| `GET/POST` | `/api/research/notes` | Research workspace notes                                         |
+| `GET/POST` | `/api/reports`        | List generated reports or generate a PDF/CSV report              |
+| `GET`    | `/api/reports/:id/download` | Download a generated report                                 |
+| `DELETE` | `/api/reports/:id`     | Delete a generated report                                        |
 
 #### `GET /api/competitors` query parameters
 
@@ -306,7 +319,7 @@ Override the target with:
 TEST_DATABASE_URL="postgresql://marketlens:marketlens_dev@localhost:5432/marketlens_test?schema=public" npm test
 ```
 
-Current coverage: **36 integration tests**. The competitor suite covers health, CRUD, validation, search/filter, pagination, duplicate handling, catalog cleanup and the 404 path. The comparison suite covers two and three-plus competitors, overlapping services and technologies, unique capabilities, competitors with no services, repeated IDs, invalid and empty selections, missing records, and the 20-competitor cap.
+Current coverage: **161 integration tests** across 11 suites. Phase 1/2 cover health, CRUD, validation, search/filter, pagination, duplicate handling and comparison matrices. Phase 3 covers metadata extraction, invalid URLs, fetch failures, timeouts and SSRF guards. Phase 4 covers research notes, evidence, verification/confidence, activity history and secure attachments. Phase 5 covers trend CRUD and history, trend observations, category intelligence, opportunity CRUD, scoring boundaries and the market dashboard. Phase 6 covers PDF generation, CSV (BOM/escaping), report history, downloads, deletion and invalid export requests.
 
 ---
 
@@ -352,10 +365,10 @@ The server is the source of truth; the client mirrors the same rules for fast fe
 | ----------------- | ------------------------------------------------------------------------ |
 | **01 — Complete** | Foundation, schema, dashboard, competitor profiles, search/filter, tests |
 | **02 — Complete** | Service comparison, shared/unique matrices, comparison API and tests     |
-| 03                | Website metadata extraction and assisted profile creation                |
-| 04                | Research workspace and evidence notes                                    |
-| 05                | Trends, categories and opportunity register                              |
-| 06                | Reports, PDF/CSV export                                                  |
+| **03 — Complete** | Website metadata extraction and assisted profile creation                |
+| **04 — Complete** | Research workspace, evidence notes, attachments and activity history      |
+| **05 — Complete** | Market trends, category intelligence, opportunity register and scoring   |
+| **06 — Complete** | Reports, PDF/CSV export, report history and downloads                     |
 
 ---
 

@@ -1,4 +1,5 @@
 import type { ErrorRequestHandler, RequestHandler } from 'express';
+import multer from 'multer';
 import { Prisma } from '../generated/prisma/client.js';
 import { AppError } from '../lib/app-error.js';
 import type { ErrorDetail } from '../lib/app-error.js';
@@ -111,6 +112,19 @@ export const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
     typeof error === 'object' && error !== null && 'status' in error
       ? Number((error as { status?: unknown }).status)
       : undefined;
+
+  if (error instanceof multer.MulterError) {
+    if (error.code === 'LIMIT_FILE_SIZE') {
+      send(res, 413, 'PAYLOAD_TOO_LARGE', 'File too large. Maximum size is 10 MB.');
+      return;
+    }
+    if (error.code === 'LIMIT_UNEXPECTED_FILE') {
+      send(res, 400, 'BAD_REQUEST', 'Unexpected file field');
+      return;
+    }
+    send(res, 400, 'BAD_REQUEST', error.message);
+    return;
+  }
 
   if (status === 413) {
     send(res, 413, 'PAYLOAD_TOO_LARGE', 'Request body is too large');

@@ -17,6 +17,8 @@ model Industry {
   /// Lower-cased lookup key used to enforce case-insensitive uniqueness in Postgres.
   nameKey     String       @unique
   competitors Competitor[]
+  marketTrends MarketTrend[]
+  opportunities Opportunity[]
   createdAt   DateTime     @default(now()) @map("created_at")
   updatedAt   DateTime     @updatedAt @map("updated_at")
 
@@ -24,18 +26,23 @@ model Industry {
 }
 
 model Competitor {
-  id           String                 @id @default(cuid())
-  name         String
-  nameKey      String                 @unique
-  website      String                 @unique
-  location     String
-  description  String                 @db.Text
-  industryId   String                 @map("industry_id")
-  industry     Industry               @relation(fields: [industryId], references: [id], onDelete: Restrict)
-  services     CompetitorService[]
-  technologies CompetitorTechnology[]
-  createdAt    DateTime               @default(now()) @map("created_at")
-  updatedAt    DateTime               @updatedAt @map("updated_at")
+  id               String                 @id @default(cuid())
+  name             String
+  nameKey          String                 @unique
+  website          String                 @unique
+  location         String
+  description      String                 @db.Text
+  industryId       String                 @map("industry_id")
+  industry         Industry               @relation(fields: [industryId], references: [id], onDelete: Restrict)
+  services         CompetitorService[]
+  technologies     CompetitorTechnology[]
+  researchNotes    ResearchNote[]
+  researchEvidence ResearchEvidence[]
+  researchActivity ResearchActivity[]
+  trendCompetitors TrendCompetitor[]
+  opportunityCompetitors OpportunityCompetitor[]
+  createdAt        DateTime               @default(now()) @map("created_at")
+  updatedAt        DateTime               @updatedAt @map("updated_at")
 
   @@index([industryId])
   @@index([createdAt])
@@ -86,3 +93,305 @@ model CompetitorTechnology {
   @@index([technologyId])
   @@map("competitor_technologies")
 }
+
+model ResearchNote {
+  id              String                @id @default(cuid())
+  title           String
+  description     String                @db.Text
+  category        ResearchCategory
+  confidence      ConfidenceLevel       @default(MEDIUM)
+  verification    VerificationStatus    @default(UNVERIFIED)
+  origin          ResearchOrigin        @default(HUMAN_RESEARCH)
+  tags            String[]              @default([])
+  competitorId    String                @map("competitor_id")
+  competitor      Competitor            @relation(fields: [competitorId], references: [id], onDelete: Cascade)
+  evidence        ResearchEvidence[]
+  attachments     ResearchAttachment[]
+  activities      ResearchActivity[]
+  createdAt       DateTime              @default(now()) @map("created_at")
+  updatedAt       DateTime              @updatedAt @map("updated_at")
+
+  @@index([competitorId])
+  @@index([category])
+  @@index([confidence])
+  @@index([verification])
+  @@index([origin])
+  @@index([createdAt])
+  @@map("research_notes")
+}
+
+model ResearchEvidence {
+  id            String                @id @default(cuid())
+  sourceUrl     String                @map("source_url")
+  sourceTitle   String                @map("source_title")
+  sourceExcerpt String?               @db.Text @map("source_excerpt")
+  competitorId  String                @map("competitor_id")
+  competitor    Competitor            @relation(fields: [competitorId], references: [id], onDelete: Cascade)
+  noteId        String?               @map("note_id")
+  note          ResearchNote?         @relation(fields: [noteId], references: [id], onDelete: SetNull)
+  activities    ResearchActivity[]
+  collectedAt   DateTime              @default(now()) @map("collected_at")
+  createdAt     DateTime              @default(now()) @map("created_at")
+  updatedAt     DateTime              @updatedAt @map("updated_at")
+
+  @@index([competitorId])
+  @@index([noteId])
+  @@index([collectedAt])
+  @@unique([competitorId, sourceUrl])
+  @@map("research_evidence")
+}
+
+model ResearchAttachment {
+  id            String                @id @default(cuid())
+  filename      String
+  originalName  String                @map("original_name")
+  mimeType      String                @map("mime_type")
+  size          Int
+  noteId        String                @map("note_id")
+  note          ResearchNote          @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  activities    ResearchActivity[]
+  createdAt     DateTime              @default(now()) @map("created_at")
+
+  @@index([noteId])
+  @@map("research_attachments")
+}
+
+model ResearchActivity {
+  id            String                @id @default(cuid())
+  type          ActivityType
+  description   String
+  noteId        String?               @map("note_id")
+  note          ResearchNote?         @relation(fields: [noteId], references: [id], onDelete: SetNull)
+  evidenceId    String?               @map("evidence_id")
+  evidence      ResearchEvidence?     @relation(fields: [evidenceId], references: [id], onDelete: SetNull)
+  attachmentId  String?               @map("attachment_id")
+  attachment    ResearchAttachment?   @relation(fields: [attachmentId], references: [id], onDelete: SetNull)
+  competitorId  String                @map("competitor_id")
+  competitor    Competitor            @relation(fields: [competitorId], references: [id], onDelete: Cascade)
+  metadata      Json?
+  createdAt     DateTime              @default(now()) @map("created_at")
+
+  @@index([competitorId])
+  @@index([noteId])
+  @@index([evidenceId])
+  @@index([attachmentId])
+  @@index([createdAt])
+  @@map("research_activities")
+}
+
+enum ResearchCategory {
+  BUSINESS_STRATEGY
+  PRICING
+  PRODUCTS
+  MARKETING
+  TECHNOLOGY
+  CUSTOMER_EXPERIENCE
+  MARKET_POSITION
+  GENERAL_RESEARCH
+}
+
+enum ConfidenceLevel {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum VerificationStatus {
+  UNVERIFIED
+  VERIFIED
+  DISPUTED
+}
+
+enum ResearchOrigin {
+  HUMAN_RESEARCH
+  AI_GENERATED
+  IMPORTED
+}
+
+enum ActivityType {
+  NOTE_CREATED
+  NOTE_UPDATED
+  NOTE_DELETED
+  EVIDENCE_ADDED
+  EVIDENCE_UPDATED
+  EVIDENCE_REMOVED
+  ATTACHMENT_ADDED
+  ATTACHMENT_REMOVED
+  VERIFICATION_CHANGED
+  CONFIDENCE_CHANGED
+}
+
+// ===== PHASE 5 — MARKET INTELLIGENCE =====
+
+model MarketTrend {
+  id            String              @id @default(cuid())
+  title         String
+  description   String              @db.Text
+  industryId    String              @map("industry_id")
+  industry      Industry            @relation(fields: [industryId], references: [id], onDelete: Restrict)
+  category      String
+  status        TrendStatus         @default(EMERGING)
+  origin        TrendOrigin         @default(HUMAN_RESEARCH)
+  confidence    ConfidenceLevel     @default(MEDIUM)
+  verification  VerificationStatus  @default(UNVERIFIED)
+  sourceUrl     String?             @map("source_url")
+  sourceTitle   String?             @map("source_title")
+  firstObserved DateTime              @default(now()) @map("first_observed")
+  lastUpdated   DateTime            @updatedAt @map("last_updated")
+  competitors   TrendCompetitor[]
+  observations  TrendObservation[]
+
+  @@index([industryId])
+  @@index([category])
+  @@index([status])
+  @@index([origin])
+  @@index([confidence])
+  @@index([verification])
+  @@index([firstObserved])
+  @@map("market_trends")
+}
+
+model TrendCompetitor {
+  trendId     String    @map("trend_id")
+  trend       MarketTrend @relation(fields: [trendId], references: [id], onDelete: Cascade)
+  competitorId String   @map("competitor_id")
+  competitor  Competitor @relation(fields: [competitorId], references: [id], onDelete: Cascade)
+  notes       String?   @db.Text
+
+  @@id([trendId, competitorId])
+  @@index([competitorId])
+  @@map("trend_competitors")
+}
+
+model TrendObservation {
+  id           String                @id @default(cuid())
+  trendId      String                @map("trend_id")
+  trend        MarketTrend           @relation(fields: [trendId], references: [id], onDelete: Cascade)
+  observedAt   DateTime              @default(now()) @map("observed_at")
+  status       TrendStatus
+  confidence   ConfidenceLevel
+  notes        String?               @db.Text
+  evidenceUrl  String?               @map("evidence_url")
+  evidenceTitle String?              @map("evidence_title")
+
+  @@index([trendId])
+  @@index([observedAt])
+  @@map("trend_observations")
+}
+
+model Opportunity {
+  id            String              @id @default(cuid())
+  title         String
+  description   String              @db.Text
+  marketProblem String              @db.Text @map("market_problem")
+  proposedOpportunity String      @db.Text @map("proposed_opportunity")
+  industryId    String              @map("industry_id")
+  industry      Industry            @relation(fields: [industryId], references: [id], onDelete: Restrict)
+  status        OpportunityStatus   @default(IDENTIFIED)
+  confidence    ConfidenceLevel     @default(MEDIUM)
+  score         Int                 @default(0)
+  scoreBreakdown Json?               @map("score_breakdown")
+  createdAt     DateTime              @default(now()) @map("created_at")
+  updatedAt     DateTime              @updatedAt @map("updated_at")
+  competitors   OpportunityCompetitor[]
+  scoreHistory  OpportunityScore[]
+
+  @@index([industryId])
+  @@index([status])
+  @@index([confidence])
+  @@index([createdAt])
+  @@map("opportunities")
+}
+
+model OpportunityCompetitor {
+  opportunityId String    @map("opportunity_id")
+  opportunity   Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  competitorId  String    @map("competitor_id")
+  competitor    Competitor @relation(fields: [competitorId], references: [id], onDelete: Cascade)
+  notes         String?   @db.Text
+
+  @@id([opportunityId, competitorId])
+  @@index([competitorId])
+  @@map("opportunity_competitors")
+}
+
+model OpportunityScore {
+  id        String   @id @default(cuid())
+  opportunityId String @map("opportunity_id")
+  opportunity Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  marketDemand Int       @map("market_demand")
+  competitiveIntensity Int   @map("competitive_intensity")
+  marketGap    Int       @map("market_gap")
+  growthPotential Int    @map("growth_potential")
+  evidenceConfidence Int   @map("evidence_confidence")
+  overallScore Int       @map("overall_score")
+  potential    PotentialLevel
+  weights      Json?
+  calculatedAt DateTime  @default(now()) @map("calculated_at")
+
+  @@index([opportunityId])
+  @@index([calculatedAt])
+  @@map("opportunity_scores")
+}
+
+// ===== PHASE 6 — REPORTS =====
+
+model Report {
+  id        String       @id @default(cuid())
+  title     String
+  type      ReportType
+  format    ReportFormat
+  filename  String
+  mimeType  String       @map("mime_type")
+  size      Int
+  summary   String?      @db.Text
+  content   Bytes
+  createdAt DateTime     @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@index([type])
+  @@map("reports")
+}
+
+enum ReportType {
+  COMPETITORS
+  COMPARISON
+  RESEARCH
+  MARKET_TRENDS
+  OPPORTUNITIES
+  MARKET_INTELLIGENCE
+}
+
+enum ReportFormat {
+  PDF
+  CSV
+}
+
+enum TrendStatus {
+  EMERGING
+  GROWING
+  STABLE
+  DECLINING
+}
+
+enum TrendOrigin {
+  HUMAN_RESEARCH
+  AI_GENERATED
+  IMPORTED
+}
+
+enum OpportunityStatus {
+  IDENTIFIED
+  UNDER_EVALUATION
+  VALIDATED
+  IN_PROGRESS
+  CAPTURED
+  REJECTED
+}
+
+enum PotentialLevel {
+  LOW
+  MEDIUM
+  HIGH
+}
+
