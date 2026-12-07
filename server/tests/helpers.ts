@@ -5,6 +5,17 @@ import { prisma } from '../src/lib/prisma.js';
 export const api = request(app);
 
 export const TABLES = [
+  'reports',
+  'research_activities',
+  'research_attachments',
+  'research_evidence',
+  'research_notes',
+  'trend_observations',
+  'trend_competitors',
+  'opportunity_scores',
+  'opportunity_competitors',
+  'opportunities',
+  'market_trends',
   'competitor_services',
   'competitor_technologies',
   'competitors',
