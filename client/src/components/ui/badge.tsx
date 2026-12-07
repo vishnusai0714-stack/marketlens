@@ -3,12 +3,13 @@ import { cn } from '../../lib/utils';
 
 type BadgeVariant = 'brand' | 'neutral' | 'outline' | 'muted' | 'danger';
 
+/** Category tags carry no fill — mono, muted, wide-tracked. */
 const VARIANTS: Record<BadgeVariant, string> = {
-  brand: 'border-brand-400/20 bg-brand-400/10 text-brand-200',
-  neutral: 'border-white/10 bg-white/[0.05] text-ink-soft',
-  outline: 'border-white/10 bg-transparent text-muted',
-  muted: 'border-transparent bg-white/[0.04] text-muted',
-  danger: 'border-rose-500/20 bg-rose-500/10 text-rose-200',
+  brand: 'border-line-strong text-ink',
+  neutral: 'border-line text-muted',
+  outline: 'border-line text-muted',
+  muted: 'border-transparent text-stone',
+  danger: 'border-warning-text/50 text-warning-text',
 };
 
 interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
@@ -19,7 +20,7 @@ export function Badge({ variant = 'neutral', className, children, ...props }: Ba
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 whitespace-nowrap rounded-md border px-2 py-0.5 text-[11px] font-medium leading-5',
+        'inline-flex items-center gap-1 whitespace-nowrap rounded-full border bg-transparent px-3 py-1 font-mono text-[9px] leading-none font-normal tracking-[0.2em] uppercase',
         VARIANTS[variant],
         className,
       )}

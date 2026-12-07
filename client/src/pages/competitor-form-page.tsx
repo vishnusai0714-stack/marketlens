@@ -85,8 +85,8 @@ function SectionHeading({
   description: string;
 }) {
   return (
-    <div className="flex items-start gap-3 border-b border-white/[0.06] px-5 py-4 sm:px-6">
-      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-brand-400/15 bg-brand-400/[0.07] text-brand-300">
+    <div className="flex items-start gap-3 border-b border-line px-5 py-4 sm:px-6">
+      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-none border border-line bg-transparent text-ink">
         <Icon className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
       </span>
       <div>
@@ -116,11 +116,11 @@ function Checklist({ values }: { values: CompetitorFormValues }) {
       <CardContent>
         <div className="flex items-center justify-between">
           <h2 className="font-display text-sm font-semibold text-ink">Profile completeness</h2>
-          <span className="font-display text-xs font-medium text-brand-300">{progress}%</span>
+          <span className="font-display text-xs font-medium text-ink">{progress}%</span>
         </div>
-        <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/[0.06]">
+        <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-surface-soft">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-brand-500 to-brand-300 transition-[width] duration-500"
+            className="h-full rounded-full bg-ink transition-[width] duration-500"
             style={{ width: `${progress}%` }}
           />
         </div>
@@ -128,7 +128,7 @@ function Checklist({ values }: { values: CompetitorFormValues }) {
           {checks.map((check) => (
             <li key={check.label} className="flex items-center gap-2 text-[11px]">
               {check.done ? (
-                <Check className="h-3.5 w-3.5 shrink-0 text-brand-300" aria-hidden="true" />
+                <Check className="h-3.5 w-3.5 shrink-0 text-ink" aria-hidden="true" />
               ) : (
                 <Circle className="h-3.5 w-3.5 shrink-0 text-muted/30" aria-hidden="true" />
               )}
@@ -330,9 +330,9 @@ function CompetitorForm({ competitorId, initial }: CompetitorFormProps) {
             {formError ? (
               <div
                 role="alert"
-                className="flex items-start gap-3 rounded-xl border border-rose-500/20 bg-rose-500/[0.06] p-3.5"
+                className="flex items-start gap-3 rounded-none border border-rose-500/20 bg-rose-500/[0.06] p-3.5"
               >
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-300" aria-hidden="true" />
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" aria-hidden="true" />
                 <p className="text-xs leading-5 text-rose-100/90">{formError}</p>
               </div>
             ) : null}
@@ -391,14 +391,14 @@ function CompetitorForm({ competitorId, initial }: CompetitorFormProps) {
                                     </Field>
 
                   {extractedData && (
-                    <Card className="border-brand-400/30 bg-brand-400/[0.03]">
+                    <Card className="border-line bg-surface-feature">
                       <CardContent>
                         <div className="flex items-start justify-between gap-3">
                           <div className="flex items-center gap-2">
-                            <Sparkles className="h-4 w-4 text-brand-300" aria-hidden="true" />
+                            <Sparkles className="h-4 w-4 text-ink" aria-hidden="true" />
                             <div>
                               <h3 className="font-display text-sm font-semibold text-ink">Extracted metadata ready</h3>
-                              <p className="text-[11px] text-muted">Review and apply the data extracted from <code className="text-brand-300">{values.website}</code></p>
+                              <p className="text-[11px] text-muted">Review and apply the data extracted from <code className="text-ink">{values.website}</code></p>
                             </div>
                           </div>
                           <div className="flex items-center gap-2 shrink-0">
@@ -456,10 +456,10 @@ function CompetitorForm({ competitorId, initial }: CompetitorFormProps) {
                               <p className="text-[10px] font-medium text-muted uppercase tracking-wide">Services ({extractedData.services.length})</p>
                               <div className="flex flex-wrap gap-1.5">
                                 {extractedData.services.slice(0, 10).map((service) => (
-                                  <span key={service} className="px-2 py-0.5 text-[10px] rounded border border-white/[0.08] bg-white/[0.03] text-ink-soft">{service}</span>
+                                  <span key={service} className="px-2 py-0.5 text-[10px] rounded border border-line bg-surface-soft text-ink-soft">{service}</span>
                                 ))}
                                 {extractedData.services.length > 10 && (
-                                  <span className="px-2 py-0.5 text-[10px] rounded border border-white/[0.08] bg-white/[0.03] text-muted">+{extractedData.services.length - 10} more</span>
+                                  <span className="px-2 py-0.5 text-[10px] rounded border border-line bg-surface-soft text-muted">+{extractedData.services.length - 10} more</span>
                                 )}
                               </div>
                             </div>
@@ -469,10 +469,10 @@ function CompetitorForm({ competitorId, initial }: CompetitorFormProps) {
                               <p className="text-[10px] font-medium text-muted uppercase tracking-wide">Technologies ({extractedData.technologies.length})</p>
                               <div className="flex flex-wrap gap-1.5">
                                 {extractedData.technologies.slice(0, 10).map((tech) => (
-                                  <span key={tech} className="px-2 py-0.5 text-[10px] rounded border border-white/[0.08] bg-white/[0.03] text-ink-soft">{tech}</span>
+                                  <span key={tech} className="px-2 py-0.5 text-[10px] rounded border border-line bg-surface-soft text-ink-soft">{tech}</span>
                                 ))}
                                 {extractedData.technologies.length > 10 && (
-                                  <span className="px-2 py-0.5 text-[10px] rounded border border-white/[0.08] bg-white/[0.03] text-muted">+{extractedData.technologies.length - 10} more</span>
+                                  <span className="px-2 py-0.5 text-[10px] rounded border border-line bg-surface-soft text-muted">+{extractedData.technologies.length - 10} more</span>
                                 )}
                               </div>
                             </div>
@@ -485,9 +485,9 @@ function CompetitorForm({ competitorId, initial }: CompetitorFormProps) {
                   {extractError && (
                     <div
                       role="alert"
-                      className="flex items-center gap-2 rounded-xl border border-rose-500/20 bg-rose-500/[0.06] p-3"
+                      className="flex items-center gap-2 rounded-none border border-rose-500/20 bg-rose-500/[0.06] p-3"
                     >
-                      <AlertCircle className="h-4 w-4 shrink-0 text-rose-300" aria-hidden="true" />
+                      <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" aria-hidden="true" />
                       <p className="text-xs text-rose-100/90">{extractError}</p>
                     </div>
                   )}
@@ -530,7 +530,7 @@ function CompetitorForm({ competitorId, initial }: CompetitorFormProps) {
                     <span
                       className={cn(
                         'text-[10px]',
-                        values.description.length > 3000 ? 'text-rose-300' : 'text-muted/60',
+                        values.description.length > 3000 ? 'text-rose-600' : 'text-muted/60',
                       )}
                     >
                       {values.description.length}/3000
@@ -580,7 +580,7 @@ function CompetitorForm({ competitorId, initial }: CompetitorFormProps) {
               </CardContent>
             </Card>
 
-            <div className="flex items-center justify-end gap-2 border-t border-white/[0.06] pt-4">
+            <div className="flex items-center justify-end gap-2 border-t border-line pt-4">
               <Link to={cancelTo} className={buttonStyles({ variant: 'secondary', size: 'md' })}>
                 Cancel
               </Link>
@@ -597,7 +597,7 @@ function CompetitorForm({ competitorId, initial }: CompetitorFormProps) {
             <Card>
               <CardContent>
                 <div className="flex items-center gap-2">
-                  <Lightbulb className="h-4 w-4 text-amber-300" aria-hidden="true" />
+                  <Lightbulb className="h-4 w-4 text-amber-700" aria-hidden="true" />
                   <h2 className="font-display text-sm font-semibold text-ink">Research guidance</h2>
                 </div>
                 <ul className="mt-3 space-y-2.5 text-[11px] leading-5 text-muted">
@@ -617,7 +617,7 @@ function CompetitorForm({ competitorId, initial }: CompetitorFormProps) {
               </CardContent>
             </Card>
 
-            <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4">
+            <div className="rounded-none border border-line bg-surface-soft p-4">
               <p className="text-[10px] tracking-[0.14em] text-muted/60 uppercase">Data note</p>
               <p className="mt-2 text-[11px] leading-5 text-muted">
                 Profiles are stored in PostgreSQL. Duplicate company names and websites are blocked

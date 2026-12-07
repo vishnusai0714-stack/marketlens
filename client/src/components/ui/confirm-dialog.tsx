@@ -8,6 +8,7 @@ interface ConfirmDialogProps {
   title: string;
   description: string;
   confirmLabel?: string;
+  warning?: string;
   busy?: boolean;
   onConfirm: () => void;
   onClose: () => void;
@@ -19,6 +20,7 @@ export function ConfirmDialog({
   title,
   description,
   confirmLabel = 'Delete',
+  warning = 'This action cannot be undone.',
   busy = false,
   onConfirm,
   onClose,
@@ -43,12 +45,9 @@ export function ConfirmDialog({
         </>
       }
     >
-      <div className="flex gap-3 rounded-xl border border-rose-500/15 bg-rose-500/[0.06] p-3.5">
-        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-300" aria-hidden="true" />
-        <p className="text-xs leading-5 text-rose-100/80">
-          This action cannot be undone. All stored profile data and service relationships for this
-          competitor will be removed.
-        </p>
+      <div className="flex gap-3 rounded-none border border-warning-text/40 bg-warning-text/5 p-3.5">
+        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning-text" aria-hidden="true" />
+        <p className="font-sans text-[13px] leading-6 text-ink-soft">{warning}</p>
       </div>
       {children}
     </Modal>

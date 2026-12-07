@@ -30,9 +30,9 @@ interface ToastContextValue {
 const ToastContext = createContext<ToastContextValue | null>(null);
 
 const TONE_STYLES: Record<ToastTone, { icon: typeof CheckCircle2; className: string }> = {
-  success: { icon: CheckCircle2, className: 'text-brand-300' },
-  error: { icon: AlertTriangle, className: 'text-rose-300' },
-  info: { icon: Info, className: 'text-sky-300' },
+  success: { icon: CheckCircle2, className: 'text-ink' },
+  error: { icon: AlertTriangle, className: 'text-warning-text' },
+  info: { icon: Info, className: 'text-muted' },
 };
 
 export function ToastProvider({ children }: { children: ReactNode }) {
@@ -73,7 +73,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       <div
         aria-live="polite"
         aria-atomic="false"
-        className="pointer-events-none fixed inset-x-4 bottom-4 z-[60] flex flex-col items-end gap-2 sm:inset-x-auto sm:right-6 sm:bottom-6"
+        className="pointer-events-none fixed inset-x-4 bottom-4 z-[60] flex flex-col items-end gap-3 sm:inset-x-auto sm:right-8 sm:bottom-8"
       >
         {toasts.map((toast) => {
           const tone = toast.tone ?? 'info';
@@ -82,19 +82,19 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           return (
             <div
               key={toast.id}
-              className="animate-toast-in pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-xl border border-white/10 bg-raised/95 p-4 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.9)] backdrop-blur-xl"
+              className="animate-toast-in pointer-events-auto flex w-full max-w-sm items-start gap-4 rounded-none border border-line-strong bg-surface p-5"
             >
-              <Icon className={cn('mt-0.5 h-5 w-5 shrink-0', className)} aria-hidden="true" />
+              <Icon className={cn('mt-0.5 h-4 w-4 shrink-0', className)} aria-hidden="true" />
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium text-ink">{toast.title}</p>
+                <p className="label-mono text-ink">{toast.title}</p>
                 {toast.description ? (
-                  <p className="mt-0.5 text-xs leading-5 text-muted">{toast.description}</p>
+                  <p className="mt-2 font-sans text-sm leading-6 text-muted">{toast.description}</p>
                 ) : null}
               </div>
               <button
                 type="button"
                 onClick={() => dismiss(toast.id)}
-                className="rounded-md p-1 text-muted transition hover:bg-white/5 hover:text-ink"
+                className="rounded-full p-1 text-stone transition hover:text-ink"
                 aria-label="Dismiss notification"
               >
                 <X className="h-3.5 w-3.5" />

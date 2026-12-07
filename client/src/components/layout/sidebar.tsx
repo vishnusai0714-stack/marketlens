@@ -1,6 +1,8 @@
 import {
+  AreaChart,
   Building2,
   FileBarChart2,
+  FileText,
   GitCompareArrows,
   LayoutDashboard,
   Lightbulb,
@@ -28,15 +30,17 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
       { label: 'Dashboard', to: '/', icon: LayoutDashboard, end: true },
       { label: 'Competitors', to: '/competitors', icon: Building2 },
       { label: 'Compare', to: '/compare', icon: GitCompareArrows },
-      { label: 'Research', icon: NotebookPen, soon: true },
+      { label: 'Research', to: '/research', icon: NotebookPen },
     ],
   },
   {
     label: 'Intelligence',
     items: [
-      { label: 'Trends', icon: TrendingUp, soon: true },
-      { label: 'Opportunities', icon: Lightbulb, soon: true },
-      { label: 'Reports', icon: FileBarChart2, soon: true },
+      { label: 'Market Intelligence', to: '/market-intelligence', icon: AreaChart },
+      { label: 'Market Trends', to: '/market-trends', icon: TrendingUp },
+      { label: 'Category Intelligence', to: '/category-intelligence', icon: FileBarChart2 },
+      { label: 'Opportunities', to: '/opportunities', icon: Lightbulb },
+      { label: 'Reports', to: '/reports', icon: FileText },
     ],
   },
 ];
@@ -51,7 +55,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
     <>
       <div
         className={cn(
-          'fixed inset-0 z-30 bg-canvas/70 backdrop-blur-sm transition-opacity duration-300 lg:hidden',
+          'fixed inset-0 z-30 bg-black/80 transition-opacity duration-300 lg:hidden',
           open ? 'opacity-100' : 'pointer-events-none opacity-0',
         )}
         onClick={onClose}
@@ -60,46 +64,38 @@ export function Sidebar({ open, onClose }: SidebarProps) {
 
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 z-40 flex w-[260px] flex-col border-r border-white/[0.06] bg-surface/80 backdrop-blur-xl transition-transform duration-300 lg:translate-x-0',
+          'fixed inset-y-0 left-0 z-40 flex w-[260px] flex-col border-r border-line bg-canvas transition-transform duration-300 lg:translate-x-0',
           open ? 'translate-x-0' : '-translate-x-full',
         )}
         aria-label="Primary navigation"
       >
-        <div className="flex h-16 items-center justify-between border-b border-white/[0.05] px-5">
+        <div className="flex h-[72px] items-center justify-between border-b border-line px-6">
           <Logo />
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-muted transition hover:bg-white/5 hover:text-ink lg:hidden"
+            className="rounded-full p-1.5 text-muted transition hover:text-ink lg:hidden"
             aria-label="Close navigation"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <nav className="flex-1 overflow-y-auto px-3 py-5">
+        <nav className="flex-1 overflow-y-auto py-8">
           {NAV_GROUPS.map((group) => (
-            <div key={group.label} className="mb-6">
-              <p className="mb-2 px-3 text-[10px] font-semibold tracking-[0.16em] text-muted/60 uppercase">
-                {group.label}
-              </p>
-              <div className="space-y-1">
+            <div key={group.label} className="mb-8">
+              <p className="label-mono mb-3 px-6 text-stone">{group.label}</p>
+              <div>
                 {group.items.map((item) =>
                   item.soon || !item.to ? (
                     <div
                       key={item.label}
-                      className="flex cursor-not-allowed items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium text-muted/45"
+                      className="flex cursor-not-allowed items-center gap-3 border-l border-transparent px-6 py-3 font-mono text-[10px] tracking-[0.16em] text-stone/60 uppercase"
                       title="Available in a later phase"
                     >
-                      <item.icon
-                        className="h-[17px] w-[17px]"
-                        strokeWidth={1.7}
-                        aria-hidden="true"
-                      />
+                      <item.icon className="h-3.5 w-3.5" strokeWidth={1.25} aria-hidden="true" />
                       <span>{item.label}</span>
-                      <span className="ml-auto rounded border border-white/[0.07] px-1.5 py-0.5 text-[9px] font-medium tracking-wide text-muted/50 uppercase">
-                        Soon
-                      </span>
+                      <span className="ml-auto text-[9px]">Soon</span>
                     </div>
                   ) : (
                     <NavLink
@@ -109,37 +105,24 @@ export function Sidebar({ open, onClose }: SidebarProps) {
                       onClick={onClose}
                       className={({ isActive }) =>
                         cn(
-                          'group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium transition-all duration-200',
+                          'group flex items-center gap-3 border-l px-6 py-3 font-mono text-[10px] tracking-[0.16em] uppercase transition-colors duration-200',
                           isActive
-                            ? 'bg-brand-400/[0.08] text-ink ring-1 ring-brand-400/15'
-                            : 'text-muted hover:bg-white/[0.04] hover:text-ink',
+                            ? 'border-ink text-ink'
+                            : 'border-transparent text-muted hover:border-line-strong hover:text-ink',
                         )
                       }
                     >
                       {({ isActive }) => (
                         <>
-                          <span
-                            className={cn(
-                              'absolute top-1/2 left-0 h-4 w-[2px] -translate-y-1/2 rounded-r-full bg-brand-400 transition-opacity',
-                              isActive ? 'opacity-100' : 'opacity-0',
-                            )}
-                            aria-hidden="true"
-                          />
                           <item.icon
                             className={cn(
-                              'h-[17px] w-[17px] transition-colors',
-                              isActive ? 'text-brand-300' : 'text-muted group-hover:text-ink-soft',
+                              'h-3.5 w-3.5 transition-colors',
+                              isActive ? 'text-ink' : 'text-stone group-hover:text-ink',
                             )}
-                            strokeWidth={1.7}
+                            strokeWidth={1.25}
                             aria-hidden="true"
                           />
                           <span>{item.label}</span>
-                          {isActive ? (
-                            <span
-                              className="ml-auto h-1.5 w-1.5 rounded-full bg-brand-400 shadow-[0_0_8px_rgba(79,227,193,0.7)]"
-                              aria-hidden="true"
-                            />
-                          ) : null}
                         </>
                       )}
                     </NavLink>
@@ -150,33 +133,29 @@ export function Sidebar({ open, onClose }: SidebarProps) {
           ))}
         </nav>
 
-        <div className="space-y-3 border-t border-white/[0.05] p-3">
-          <div className="rounded-xl border border-white/[0.07] bg-white/[0.025] p-3.5">
-            <div className="flex items-center justify-between">
-              <span className="text-[9px] font-semibold tracking-[0.16em] text-muted/70 uppercase">
-                Phase 02
-              </span>
-              <span className="flex items-center gap-1.5 text-[10px] font-medium text-brand-300">
-                <span className="h-1.5 w-1.5 rounded-full bg-brand-400 shadow-[0_0_6px_rgba(79,227,193,0.8)]" />
-                Live
-              </span>
-            </div>
-            <p className="mt-2 text-xs font-medium text-ink-soft">Market intelligence</p>
-            <div className="mt-2.5 h-1 overflow-hidden rounded-full bg-white/[0.07]">
-              <div className="h-full w-2/5 rounded-full bg-gradient-to-r from-brand-500 to-brand-300" />
-            </div>
-            <p className="mt-2 text-[10px] leading-4 text-muted">
-              Profiles, comparison and reporting foundations.
-            </p>
+        <div className="border-t border-line p-6">
+          <p className="label-mono text-stone">Phase 02</p>
+          <p className="mt-2 font-display text-[15px] leading-tight text-ink">
+            Market intelligence
+          </p>
+          <div className="mt-4 h-px w-full bg-line">
+            <div className="h-px w-2/5 bg-ink" />
           </div>
+          <p className="mt-3 font-sans text-[13px] leading-6 text-stone">
+            Profiles, comparison and reporting foundations.
+          </p>
 
-          <div className="flex items-center gap-2.5 rounded-xl px-2 py-1.5">
-            <div className="grid h-8 w-8 place-items-center rounded-lg border border-white/10 bg-white/[0.04] font-display text-[10px] font-semibold text-ink-soft">
+          <div className="mt-6 flex items-center gap-3 border-t border-line pt-5">
+            <div className="grid h-8 w-8 place-items-center border border-line-strong font-mono text-[9px] tracking-[0.1em] text-ink">
               BS
             </div>
             <div className="min-w-0">
-              <p className="truncate text-[11px] font-medium text-ink-soft">BASIXERA TECH</p>
-              <p className="text-[10px] text-muted/70">MarketLens v0.1</p>
+              <p className="truncate font-mono text-[9px] tracking-[0.16em] text-ink-soft uppercase">
+                BASIXERA TECH
+              </p>
+              <p className="font-mono text-[9px] tracking-[0.16em] text-stone uppercase">
+                MarketLens v0.1
+              </p>
             </div>
           </div>
         </div>

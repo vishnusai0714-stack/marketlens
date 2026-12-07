@@ -18,14 +18,13 @@ export function EmptyState({
   className,
 }: EmptyStateProps) {
   return (
-    <div className={cn('flex flex-col items-center justify-center px-6 py-14 text-center', className)}>
-      <div className="relative mb-4 grid h-12 w-12 place-items-center rounded-2xl border border-white/10 bg-white/[0.03] text-brand-300">
-        <div className="absolute inset-0 rounded-2xl bg-brand-400/10 blur-xl" aria-hidden="true" />
-        <Icon className="relative h-5 w-5" aria-hidden="true" />
+    <div className={cn('flex flex-col items-center justify-center px-6 py-16 text-center', className)}>
+      <div className="mb-6 grid h-12 w-12 place-items-center border border-line-strong text-ink">
+        <Icon className="h-4 w-4" strokeWidth={1.2} aria-hidden="true" />
       </div>
-      <h3 className="font-display text-base font-semibold text-ink">{title}</h3>
-      <p className="mt-1.5 max-w-sm text-sm leading-6 text-muted">{description}</p>
-      {action ? <div className="mt-5">{action}</div> : null}
+      <h3 className="font-display text-[19px] leading-[1.3] text-ink">{title}</h3>
+      <p className="mt-2 max-w-sm font-sans text-[15px] leading-7 text-muted">{description}</p>
+      {action ? <div className="mt-7">{action}</div> : null}
     </div>
   );
 }
@@ -53,7 +52,7 @@ export function ErrorState({
           <button
             type="button"
             onClick={onRetry}
-            className="rounded-lg border border-white/10 bg-white/[0.04] px-4 py-2 text-xs font-medium text-ink transition hover:bg-white/[0.08]"
+            className="rounded-full border border-white/70 px-6 py-3 font-mono text-[10px] tracking-[0.22em] text-ink uppercase transition hover:border-white hover:bg-white/10"
           >
             Try again
           </button>

@@ -44,13 +44,13 @@ function tagPills(items: TagRef[], max = 1) {
       {items.slice(0, max).map((item) => (
         <span
           key={item.id}
-          className="inline-block max-w-28 shrink-0 truncate rounded-md border border-white/[0.07] bg-white/[0.03] px-1.5 py-0.5 align-middle text-[10px] text-ink-soft"
+          className="inline-block max-w-28 shrink-0 truncate rounded-md border border-line bg-surface-soft px-1.5 py-0.5 align-middle text-[10px] text-ink-soft"
         >
           {item.name}
         </span>
       ))}
       {items.length > max ? (
-        <span className="shrink-0 rounded-md border border-white/[0.06] px-1.5 py-0.5 text-[10px] text-muted">
+        <span className="shrink-0 rounded-md border border-line px-1.5 py-0.5 text-[10px] text-muted">
           +{items.length - max}
         </span>
       ) : null}
@@ -60,12 +60,12 @@ function tagPills(items: TagRef[], max = 1) {
 
 function FilterChip({ label, onRemove }: { label: string; onRemove: () => void }) {
   return (
-    <span className="inline-flex items-center gap-1 rounded-md border border-white/10 bg-white/[0.04] py-0.5 pr-0.5 pl-2 text-[11px] text-ink-soft">
+    <span className="inline-flex items-center gap-1 rounded-md border border-line bg-surface-soft py-0.5 pr-0.5 pl-2 text-[11px] text-ink-soft">
       {label}
       <button
         type="button"
         onClick={onRemove}
-        className="rounded p-0.5 text-muted transition hover:bg-white/10 hover:text-ink"
+        className="rounded p-0.5 text-muted transition hover:bg-surface-soft hover:text-ink"
         aria-label={`Remove filter ${label}`}
       >
         <X className="h-3 w-3" />
@@ -363,7 +363,7 @@ export function CompetitorsPage() {
       </Card>
 
       <Card className="overflow-hidden">
-        <div className="flex items-center justify-between gap-3 border-b border-white/[0.06] px-5 py-4">
+        <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
           <div className="flex items-center gap-2">
             <h2 className="font-display text-sm font-semibold text-ink">All competitors</h2>
             {metaData ? (
@@ -415,7 +415,7 @@ export function CompetitorsPage() {
             <div className="hidden overflow-x-auto md:block">
               <table className="w-full text-left">
                 <thead>
-                  <tr className="border-b border-white/[0.06] text-[10px] tracking-[0.12em] text-muted/60 uppercase">
+                  <tr className="border-b border-line text-[10px] tracking-[0.12em] text-muted/60 uppercase">
                     <th className="px-5 py-3 font-medium">Company</th>
                     <th className="px-4 py-3 font-medium">Industry</th>
                     <th className="hidden px-4 py-3 font-medium lg:table-cell">Services</th>
@@ -428,7 +428,7 @@ export function CompetitorsPage() {
                   {result.data.map((competitor) => (
                     <tr
                       key={competitor.id}
-                      className="group border-b border-white/[0.04] transition-colors last:border-0 hover:bg-white/[0.018]"
+                      className="group border-b border-line transition-colors last:border-0 hover:bg-surface-soft"
                     >
                       <td className="px-5 py-3.5">
                         <Link
@@ -437,7 +437,7 @@ export function CompetitorsPage() {
                         >
                           <Avatar name={competitor.name} size="sm" />
                           <div className="min-w-0">
-                            <p className="truncate text-[13px] font-medium text-ink transition group-hover:text-brand-200">
+                            <p className="truncate text-[13px] font-medium text-ink transition group-hover:text-ink">
                               {competitor.name}
                             </p>
                             <p className="mt-0.5 flex max-w-64 items-center gap-1.5 truncate text-[11px] text-muted">
@@ -504,7 +504,7 @@ export function CompetitorsPage() {
               {result.data.map((competitor) => (
                 <div
                   key={competitor.id}
-                  className="rounded-xl border border-white/[0.06] bg-white/[0.015] p-4"
+                  className="rounded-none border border-line bg-surface-soft p-4"
                 >
                   <div className="flex items-start gap-3">
                     <Avatar name={competitor.name} size="sm" />
@@ -527,12 +527,12 @@ export function CompetitorsPage() {
                     </Badge>
                   </div>
 
-                  <div className="mt-3 flex flex-wrap gap-1.5 border-t border-white/[0.05] pt-3">
+                  <div className="mt-3 flex flex-wrap gap-1.5 border-t border-line pt-3">
                     {competitor.services.length > 0 ? (
                       competitor.services.slice(0, 3).map((service) => (
                         <span
                           key={service.id}
-                          className="rounded-md border border-white/[0.07] bg-white/[0.03] px-1.5 py-0.5 text-[10px] text-ink-soft"
+                          className="rounded-md border border-line bg-surface-soft px-1.5 py-0.5 text-[10px] text-ink-soft"
                         >
                           {service.name}
                         </span>
@@ -580,7 +580,7 @@ export function CompetitorsPage() {
             </div>
 
             {metaData ? (
-              <div className="border-t border-white/[0.06] px-4 py-3 sm:px-5">
+              <div className="border-t border-line px-4 py-3 sm:px-5">
                 <Pagination meta={metaData} onPageChange={setPage} />
               </div>
             ) : null}
@@ -591,6 +591,7 @@ export function CompetitorsPage() {
       <ConfirmDialog
         open={Boolean(pendingDelete)}
         title="Delete competitor?"
+        warning="This action cannot be undone. All stored profile data and service relationships for this competitor will be removed."
         description={
           pendingDelete
             ? `You are about to permanently delete ${pendingDelete.name}.`

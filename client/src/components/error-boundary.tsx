@@ -25,19 +25,21 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 
     return (
       <div className="grid min-h-screen place-items-center bg-canvas px-6">
-        <div className="max-w-md rounded-2xl border border-white/10 bg-surface p-8 text-center shadow-panel">
-          <div className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-2xl border border-rose-500/20 bg-rose-500/10 text-rose-300">
-            <AlertTriangle className="h-5 w-5" />
+        <div className="w-full max-w-md border border-line-strong p-10 text-center">
+          <div className="mx-auto mb-6 grid h-12 w-12 place-items-center border border-warning-text/60 text-warning-text">
+            <AlertTriangle className="h-4 w-4" strokeWidth={1.2} />
           </div>
-          <h1 className="font-display text-xl font-semibold text-ink">The workspace hit an error</h1>
-          <p className="mt-2 text-sm leading-6 text-muted">
+          <h1 className="font-display text-[26px] leading-[1.2] text-ink">
+            The workspace hit an error
+          </h1>
+          <p className="mt-4 font-sans text-[15px] leading-7 text-muted">
             Your data is safe. Reload the page to continue; if the problem persists, check the API
             connection.
           </p>
           <button
             type="button"
             onClick={() => window.location.reload()}
-            className="mt-6 inline-flex h-10 items-center justify-center rounded-xl bg-brand-400 px-5 text-sm font-semibold text-[#03130f] transition hover:bg-brand-300"
+            className="mt-8 inline-flex h-11 items-center justify-center rounded-full border border-white/70 px-7 font-mono text-[10px] tracking-[0.22em] text-ink uppercase transition hover:bg-white/10"
           >
             Reload MarketLens
           </button>

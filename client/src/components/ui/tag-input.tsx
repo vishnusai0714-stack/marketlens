@@ -83,17 +83,17 @@ export function TagInput({
       error={localError ?? error}
     >
       {values.length > 0 ? (
-        <div className="flex flex-wrap gap-1.5">
+        <div className="mb-1 flex flex-wrap gap-2">
           {values.map((value) => (
             <span
               key={value}
-              className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/[0.055] py-1 pr-1 pl-2.5 text-xs text-ink-soft"
+              className="inline-flex items-center gap-2 rounded-full border border-line-strong px-3 py-1 font-mono text-[9px] tracking-[0.14em] text-ink-soft uppercase"
             >
               {value}
               <button
                 type="button"
                 onClick={() => remove(value)}
-                className="rounded-md p-0.5 text-muted transition hover:bg-white/10 hover:text-rose-300"
+                className="text-stone transition hover:text-ink"
                 aria-label={`Remove ${value}`}
               >
                 <X className="h-3 w-3" />
@@ -110,7 +110,7 @@ export function TagInput({
           onChange={(event) => setDraft(event.target.value)}
           onKeyDown={onKeyDown}
           placeholder={placeholder}
-          className="pr-11"
+          className="pr-9"
           invalid={Boolean(localError ?? error)}
           autoComplete="off"
         />
@@ -118,7 +118,7 @@ export function TagInput({
           type="button"
           onClick={() => addValues(draft)}
           disabled={!draft.trim()}
-          className="absolute top-1/2 right-1.5 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-lg text-muted transition hover:bg-white/[0.06] hover:text-brand-300 disabled:opacity-30"
+          className="absolute top-1/2 right-0 grid h-8 w-8 -translate-y-1/2 place-items-center text-muted transition hover:text-ink disabled:opacity-30"
           aria-label={`Add ${label.toLowerCase()}`}
         >
           <Plus className="h-3.5 w-3.5" />
@@ -126,16 +126,16 @@ export function TagInput({
       </div>
 
       {availableSuggestions.length > 0 ? (
-        <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-          <span className="text-[11px] text-muted/70">Suggestions</span>
+        <div className="flex flex-wrap items-center gap-2 pt-1">
+          <span className="label-mono text-stone">Suggestions</span>
           {availableSuggestions.map((suggestion) => (
             <button
               key={suggestion}
               type="button"
               onClick={() => addValues(suggestion)}
               className={cn(
-                'rounded-md border border-dashed border-white/10 px-2 py-0.5 text-[11px] text-muted transition',
-                'hover:border-brand-400/30 hover:bg-brand-400/5 hover:text-brand-200',
+                'rounded-full border border-line px-3 py-1 font-mono text-[9px] tracking-[0.14em] text-muted uppercase transition',
+                'hover:border-line-strong hover:text-ink',
               )}
             >
               + {suggestion}

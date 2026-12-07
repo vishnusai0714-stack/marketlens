@@ -8,11 +8,13 @@ import {
 } from 'react';
 import { cn } from '../../lib/utils';
 
+/**
+ * Bugatti form control: no box, no fill — only a 1px underline hairline.
+ */
 const CONTROL =
-  'w-full rounded-xl border border-line bg-canvas/60 text-sm text-ink placeholder:text-muted/55 transition-colors duration-200 focus:border-brand-400/60 focus:outline-none focus:ring-2 focus:ring-brand-400/10 disabled:cursor-not-allowed disabled:opacity-60';
+  'w-full appearance-none rounded-none border-0 border-b border-line-strong bg-transparent px-0 font-sans text-[15px] text-ink placeholder:text-stone transition-colors duration-200 focus:border-ink focus:outline-none disabled:cursor-not-allowed disabled:opacity-50';
 
-const INVALID =
-  'border-rose-500/50 focus:border-rose-400 focus:ring-rose-400/10';
+const INVALID = 'border-warning-text focus:border-warning-text';
 
 interface FieldProps {
   label: string;
@@ -36,21 +38,21 @@ export function Field({
   action,
 }: FieldProps) {
   return (
-    <div className={cn('space-y-2', className)}>
+    <div className={cn('space-y-3', className)}>
       <div className="flex items-baseline justify-between gap-3">
-        <label htmlFor={htmlFor} className="text-[13px] font-medium text-ink-soft">
+        <label htmlFor={htmlFor} className="label-mono text-muted">
           {label}
-          {required ? <span className="ml-1 text-brand-400">*</span> : null}
+          {required ? <span className="ml-1.5 text-ink">*</span> : null}
         </label>
         {action}
       </div>
       {children}
       {error ? (
-        <p className="text-xs leading-5 text-rose-300" role="alert">
+        <p className="font-sans text-sm text-warning-text" role="alert">
           {error}
         </p>
       ) : hint ? (
-        <p className="text-xs leading-5 text-muted">{hint}</p>
+        <p className="font-sans text-sm leading-6 text-stone">{hint}</p>
       ) : null}
     </div>
   );
@@ -68,7 +70,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
     <input
       ref={ref}
       aria-invalid={invalid || undefined}
-      className={cn(CONTROL, 'h-10 px-3.5', invalid && INVALID, className)}
+      className={cn(CONTROL, 'h-11', invalid && INVALID, className)}
       {...props}
     />
   );
@@ -86,7 +88,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
     <textarea
       ref={ref}
       aria-invalid={invalid || undefined}
-      className={cn(CONTROL, 'min-h-32 resize-y px-3.5 py-3 leading-6', invalid && INVALID, className)}
+      className={cn(CONTROL, 'min-h-32 resize-y py-3 leading-7', invalid && INVALID, className)}
       {...props}
     />
   );
@@ -101,18 +103,13 @@ export function Select({ className, invalid = false, children, ...props }: Selec
     <div className="relative">
       <select
         aria-invalid={invalid || undefined}
-        className={cn(
-          CONTROL,
-          'h-10 appearance-none pr-9 pl-3.5',
-          invalid && INVALID,
-          className,
-        )}
+        className={cn(CONTROL, 'h-11 cursor-pointer pr-8', invalid && INVALID, className)}
         {...props}
       >
         {children}
       </select>
       <ChevronDown
-        className="pointer-events-none absolute top-1/2 right-3 h-3.5 w-3.5 -translate-y-1/2 text-muted"
+        className="pointer-events-none absolute top-1/2 right-1 h-3.5 w-3.5 -translate-y-1/2 text-muted"
         aria-hidden="true"
       />
     </div>

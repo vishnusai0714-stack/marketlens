@@ -39,19 +39,13 @@ export function IndustryChart({ data }: IndustryChartProps) {
           margin={{ top: 4, right: 20, bottom: 0, left: 0 }}
           barCategoryGap={14}
         >
-          <defs>
-            <linearGradient id="industryBar" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#12a487" stopOpacity={0.45} />
-              <stop offset="100%" stopColor="#4fe3c1" stopOpacity={1} />
-            </linearGradient>
-          </defs>
-          <CartesianGrid horizontal={false} stroke="#1b2836" strokeDasharray="3 6" />
+          <CartesianGrid horizontal={false} stroke="#262626" strokeDasharray="2 4" />
           <XAxis
             type="number"
             allowDecimals={false}
             axisLine={false}
             tickLine={false}
-            tick={{ fill: '#8394a8', fontSize: 10 }}
+            tick={{ fill: '#666666', fontSize: 10, fontFamily: 'JetBrains Mono Variable' }}
             tickMargin={8}
           />
           <YAxis
@@ -60,28 +54,28 @@ export function IndustryChart({ data }: IndustryChartProps) {
             width={150}
             axisLine={false}
             tickLine={false}
-            tick={{ fill: '#b7c4d4', fontSize: 11 }}
+            tick={{ fill: '#cccccc', fontSize: 11 }}
             tickFormatter={(value: string) => (value.length > 22 ? `${value.slice(0, 21)}…` : value)}
           />
           <Tooltip
-            cursor={{ fill: 'rgba(255,255,255,0.03)' }}
+            cursor={{ fill: 'rgba(255, 255, 255, 0.04)' }}
             contentStyle={{
-              background: '#0e1722',
-              border: '1px solid rgba(255,255,255,0.1)',
-              borderRadius: 12,
+              background: '#0d0d0d',
+              border: '1px solid #3a3a3a',
+              borderRadius: 0,
               padding: '10px 12px',
-              fontSize: 12,
-              boxShadow: '0 20px 50px -20px rgba(0,0,0,0.9)',
+              fontSize: 11,
+              color: '#ffffff',
             }}
-            labelStyle={{ color: '#eaf0f7', fontWeight: 600, marginBottom: 4 }}
-            itemStyle={{ color: '#8df5d8' }}
+            labelStyle={{ color: '#999999', marginBottom: 4 }}
+            itemStyle={{ color: '#ffffff' }}
             formatter={(value) => [`${String(value)} competitors`, 'Tracked']}
           />
           <Bar
             dataKey="count"
-            fill="url(#industryBar)"
-            radius={[0, 6, 6, 0]}
-            barSize={16}
+            fill="#ffffff"
+            radius={[0, 0, 0, 0]}
+            barSize={10}
             animationDuration={700}
           />
         </BarChart>

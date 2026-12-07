@@ -36,7 +36,7 @@ export function AppShell() {
       <div className="lg:pl-[260px]">
         <Topbar onMenuClick={() => setSidebarOpen(true)} />
 
-        <main className="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <main className="mx-auto w-full max-w-[1440px] px-6 py-10 lg:px-10 lg:py-14">
           <div key={location.pathname} className="animate-fade-up">
             <Suspense fallback={<PageFallback />}>
               <Outlet />
@@ -44,12 +44,12 @@ export function AppShell() {
           </div>
         </main>
 
-        <footer className="mx-auto flex w-full max-w-[1440px] flex-col gap-1 border-t border-white/[0.05] px-4 py-5 text-[10px] text-muted/60 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+        <footer className="mx-auto flex w-full max-w-[1440px] flex-col gap-2 border-t border-line px-6 py-8 font-mono text-[9px] tracking-[0.18em] text-stone uppercase sm:flex-row sm:items-center sm:justify-between lg:px-10">
           <p>
             © {new Date().getFullYear()} BASIXERA TECH. MarketLens is an internal research
             workspace.
           </p>
-          <p className="tracking-wide uppercase">Phase 01 · Competitor intelligence</p>
+          <p>Phase 01 · Competitor intelligence</p>
         </footer>
       </div>
     </div>

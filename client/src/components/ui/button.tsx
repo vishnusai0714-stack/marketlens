@@ -5,23 +5,24 @@ import { cn } from '../../lib/utils';
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'danger-ghost';
 export type ButtonSize = 'sm' | 'md' | 'lg' | 'icon' | 'icon-sm';
 
+/**
+ * Bugatti CTA: pill, transparent fill, 1px white outline, mono uppercase label.
+ * There is no filled primary button in this system.
+ */
 const VARIANTS: Record<ButtonVariant, string> = {
-  primary:
-    'bg-brand-400 font-semibold text-[#03130f] shadow-[0_12px_30px_-14px_rgba(79,227,193,0.65)] hover:bg-brand-300 active:bg-brand-500',
-  secondary:
-    'border border-white/10 bg-white/[0.04] text-ink hover:border-white/20 hover:bg-white/[0.07]',
-  ghost: 'text-ink-soft hover:bg-white/[0.06] hover:text-ink',
-  danger: 'bg-rose-500 font-semibold text-white hover:bg-rose-400',
-  'danger-ghost':
-    'border border-transparent text-rose-300 hover:border-rose-500/20 hover:bg-rose-500/10 hover:text-rose-200',
+  primary: 'border border-white/70 text-ink hover:border-white hover:bg-white/10',
+  secondary: 'border border-line-strong text-muted hover:border-white/40 hover:text-ink',
+  ghost: 'text-muted hover:text-ink',
+  danger: 'border border-warning-text/60 text-warning-text hover:bg-warning-text/10',
+  'danger-ghost': 'text-warning-text hover:text-ink',
 };
 
 const SIZES: Record<ButtonSize, string> = {
-  sm: 'h-8 gap-1.5 rounded-lg px-3 text-xs',
-  md: 'h-10 gap-2 rounded-xl px-4 text-sm',
-  lg: 'h-11 gap-2 rounded-xl px-5 text-sm',
-  icon: 'h-9 w-9 rounded-lg',
-  'icon-sm': 'h-8 w-8 rounded-lg',
+  sm: 'h-9 gap-2 px-4 text-[10px]',
+  md: 'h-11 gap-2 px-6 text-[11px]',
+  lg: 'h-12 gap-2.5 px-8 text-[11px]',
+  icon: 'h-10 w-10',
+  'icon-sm': 'h-8 w-8',
 };
 
 export function buttonStyles({
@@ -34,7 +35,7 @@ export function buttonStyles({
   className?: string;
 } = {}): string {
   return cn(
-    'inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-all duration-200 disabled:pointer-events-none disabled:opacity-50',
+    'inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-full font-mono font-normal uppercase tracking-[0.22em] transition-colors duration-200 disabled:pointer-events-none disabled:opacity-40',
     VARIANTS[variant],
     SIZES[size],
     className,

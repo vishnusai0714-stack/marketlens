@@ -83,9 +83,9 @@ function SummaryStat({
   hint?: string;
 }) {
   return (
-    <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3.5">
+    <div className="rounded-none border border-line bg-surface-soft p-3.5">
       <div className="flex items-center gap-2 text-[10px] font-medium tracking-[0.12em] text-muted/70 uppercase">
-        <Icon className="h-3.5 w-3.5 text-brand-300/80" aria-hidden="true" />
+        <Icon className="h-3.5 w-3.5 text-ink/80" aria-hidden="true" />
         {label}
       </div>
       <p className="mt-2 font-display text-2xl font-semibold tracking-tight text-ink">{value}</p>
@@ -99,7 +99,7 @@ function StickyCell({ children, className }: { children: ReactNode; className?: 
     <th
       scope="row"
       className={cn(
-        'sticky left-0 z-10 border-t border-white/[0.05] bg-surface px-5 py-4 text-left align-top shadow-[1px_0_0_rgba(255,255,255,0.05)]',
+        'sticky left-0 z-10 border-t border-line bg-surface px-5 py-4 text-left align-top border-r border-line',
         className,
       )}
     >
@@ -111,7 +111,7 @@ function StickyCell({ children, className }: { children: ReactNode; className?: 
 function ProfileTable({ competitors }: { competitors: Competitor[] }) {
   return (
     <Card className="overflow-hidden">
-      <div className="border-b border-white/[0.06] px-5 py-4">
+      <div className="border-b border-line px-5 py-4">
         <h2 className="font-display text-sm font-semibold text-ink">Profile comparison</h2>
         <p className="mt-1 text-xs leading-5 text-muted">
           Side-by-side details from each saved competitor profile.
@@ -126,7 +126,7 @@ function ProfileTable({ competitors }: { competitors: Competitor[] }) {
         >
           <thead>
             <tr>
-              <th className="sticky left-0 z-20 w-44 min-w-44 bg-surface px-5 py-4 text-left shadow-[1px_0_0_rgba(255,255,255,0.05)]">
+              <th className="sticky left-0 z-20 w-44 min-w-44 bg-surface px-5 py-4 text-left border-r border-line">
                 <span className="text-[10px] font-medium tracking-[0.14em] text-muted/60 uppercase">
                   Profile
                 </span>
@@ -139,7 +139,7 @@ function ProfileTable({ competitors }: { competitors: Competitor[] }) {
                   >
                     <Avatar name={competitor.name} size="sm" />
                     <div className="min-w-0">
-                      <span className="block truncate text-[13px] font-medium text-ink transition group-hover:text-brand-200">
+                      <span className="block truncate text-[13px] font-medium text-ink transition group-hover:text-ink">
                         {competitor.name}
                       </span>
                       <span className="mt-0.5 flex items-center gap-1 text-[11px] text-muted">
@@ -160,12 +160,12 @@ function ProfileTable({ competitors }: { competitors: Competitor[] }) {
                 </span>
               </StickyCell>
               {competitors.map((competitor) => (
-                <td key={competitor.id} className="border-t border-white/[0.05] px-4 py-4">
+                <td key={competitor.id} className="border-t border-line px-4 py-4">
                   <a
                     href={competitor.website}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex max-w-full items-center gap-1 text-[13px] text-brand-200 transition hover:text-brand-100"
+                    className="inline-flex max-w-full items-center gap-1 text-[13px] text-ink transition hover:text-ink"
                   >
                     <span className="truncate">{hostname(competitor.website)}</span>
                     <ArrowUpRight className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -181,7 +181,7 @@ function ProfileTable({ competitors }: { competitors: Competitor[] }) {
                 </span>
               </StickyCell>
               {competitors.map((competitor) => (
-                <td key={competitor.id} className="border-t border-white/[0.05] px-4 py-4">
+                <td key={competitor.id} className="border-t border-line px-4 py-4">
                   <Badge variant="outline" className="max-w-full">
                     <span className="truncate">{competitor.industry.name}</span>
                   </Badge>
@@ -196,13 +196,13 @@ function ProfileTable({ competitors }: { competitors: Competitor[] }) {
                 </span>
               </StickyCell>
               {competitors.map((competitor) => (
-                <td key={competitor.id} className="border-t border-white/[0.05] px-4 py-4">
+                <td key={competitor.id} className="border-t border-line px-4 py-4">
                   {competitor.services.length > 0 ? (
                     <div className="flex flex-wrap gap-1">
                       {competitor.services.map((service) => (
                         <span
                           key={service.id}
-                          className="rounded-md border border-white/[0.07] bg-white/[0.03] px-1.5 py-0.5 text-[10px] text-ink-soft"
+                          className="rounded-md border border-line bg-surface-soft px-1.5 py-0.5 text-[10px] text-ink-soft"
                         >
                           {service.name}
                         </span>
@@ -222,13 +222,13 @@ function ProfileTable({ competitors }: { competitors: Competitor[] }) {
                 </span>
               </StickyCell>
               {competitors.map((competitor) => (
-                <td key={competitor.id} className="border-t border-white/[0.05] px-4 py-4">
+                <td key={competitor.id} className="border-t border-line px-4 py-4">
                   {competitor.technologies.length > 0 ? (
                     <div className="flex flex-wrap gap-1">
                       {competitor.technologies.map((technology) => (
                         <span
                           key={technology.id}
-                          className="rounded-md border border-white/[0.07] bg-white/[0.03] px-1.5 py-0.5 text-[10px] text-ink-soft"
+                          className="rounded-md border border-line bg-surface-soft px-1.5 py-0.5 text-[10px] text-ink-soft"
                         >
                           {technology.name}
                         </span>
@@ -250,7 +250,7 @@ function ProfileTable({ competitors }: { competitors: Competitor[] }) {
               {competitors.map((competitor) => (
                 <td
                   key={competitor.id}
-                  className="border-t border-white/[0.05] px-4 py-4 text-[12px] leading-6 text-ink-soft/90"
+                  className="border-t border-line px-4 py-4 text-[12px] leading-6 text-ink-soft/90"
                 >
                   {competitor.description || (
                     <span className="text-muted/50">No description provided</span>
@@ -301,19 +301,19 @@ function MatrixSection({
 
   return (
     <Card className="overflow-hidden">
-      <div className="flex flex-col gap-3 border-b border-white/[0.06] px-5 py-4 lg:flex-row lg:items-start lg:justify-between">
+      <div className="flex flex-col gap-3 border-b border-line px-5 py-4 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0">
           <h2 className="font-display text-sm font-semibold text-ink">{title}</h2>
           <p className="mt-1 max-w-2xl text-xs leading-5 text-muted">{description}</p>
           <div className="mt-3 flex flex-wrap items-center gap-3 text-[10px] text-muted">
             <span className="inline-flex items-center gap-1.5">
-              <span className="grid h-4 w-4 place-items-center rounded bg-brand-400/10 text-brand-300">
+              <span className="grid h-4 w-4 place-items-center rounded bg-transparent text-ink">
                 <Check className="h-2.5 w-2.5" aria-hidden="true" />
               </span>
               Offered
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="grid h-4 w-4 place-items-center rounded bg-white/[0.03] text-muted/50">
+              <span className="grid h-4 w-4 place-items-center rounded bg-surface-soft text-muted/50">
                 <Minus className="h-2.5 w-2.5" aria-hidden="true" />
               </span>
               Not offered
@@ -322,7 +322,7 @@ function MatrixSection({
         </div>
 
         <div
-          className="flex shrink-0 items-center gap-0.5 self-start rounded-lg border border-white/[0.08] bg-white/[0.025] p-0.5"
+          className="flex shrink-0 items-center gap-0.5 self-start rounded-none border border-line bg-surface-soft p-0.5"
           role="group"
           aria-label={`Filter ${title.toLowerCase()}`}
         >
@@ -336,7 +336,7 @@ function MatrixSection({
               className={cn(
                 'rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors',
                 filter === option.value
-                  ? 'bg-white/[0.09] text-ink'
+                  ? 'bg-surface-soft text-ink'
                   : 'text-muted hover:text-ink-soft',
               )}
             >
@@ -358,7 +358,7 @@ function MatrixSection({
           >
             <thead>
               <tr>
-                <th className="sticky left-0 z-20 w-44 min-w-44 bg-surface px-5 py-3 text-left shadow-[1px_0_0_rgba(255,255,255,0.05)]">
+                <th className="sticky left-0 z-20 w-44 min-w-44 bg-surface px-5 py-3 text-left border-r border-line">
                   <span className="text-[10px] font-medium tracking-[0.14em] text-muted/60 uppercase">
                     {title}
                   </span>
@@ -367,7 +367,7 @@ function MatrixSection({
                   <th key={competitor.id} className="min-w-36 px-3 py-3 align-top">
                     <Link
                       to={`/competitors/${competitor.id}`}
-                      className="flex items-center gap-2 transition hover:text-brand-200"
+                      className="flex items-center gap-2 transition hover:text-ink"
                       title={competitor.name}
                     >
                       <Avatar name={competitor.name} size="sm" />
@@ -383,7 +383,7 @@ function MatrixSection({
               {visibleRows.map((row) => {
                 const uniqueOwner = row.uniqueTo ? competitorById.get(row.uniqueTo) : undefined;
                 return (
-                  <tr key={row.id} className="transition-colors hover:bg-white/[0.012]">
+                  <tr key={row.id} className="transition-colors hover:bg-surface-soft">
                     <StickyCell className="py-3">
                       <div className="flex min-w-0 flex-wrap items-center gap-1.5">
                         <span className="text-[12px] font-medium text-ink">{row.name}</span>
@@ -403,11 +403,11 @@ function MatrixSection({
                       return (
                         <td
                           key={competitor.id}
-                          className="border-t border-white/[0.04] px-3 py-3 text-center"
+                          className="border-t border-line px-3 py-3 text-center"
                         >
                           {offered ? (
                             <span
-                              className="inline-grid h-6 w-6 place-items-center rounded-md bg-brand-400/10 text-brand-300"
+                              className="inline-grid h-6 w-6 place-items-center rounded-md bg-transparent text-ink"
                               title="Offered"
                             >
                               <Check className="h-3.5 w-3.5" aria-hidden="true" />
@@ -417,7 +417,7 @@ function MatrixSection({
                             </span>
                           ) : (
                             <span
-                              className="inline-grid h-6 w-6 place-items-center rounded-md bg-white/[0.02] text-muted/35"
+                              className="inline-grid h-6 w-6 place-items-center rounded-md bg-surface-soft text-muted/35"
                               title="Not offered"
                             >
                               <Minus className="h-3.5 w-3.5" aria-hidden="true" />
@@ -437,7 +437,7 @@ function MatrixSection({
         </div>
       )}
 
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-white/[0.05] px-5 py-3 text-[10px] text-muted/70">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line px-5 py-3 text-[10px] text-muted/70">
         <span>
           {rows.length} distinct {title.toLowerCase()}
         </span>
@@ -535,7 +535,7 @@ export function ComparisonPage() {
       />
 
       <Card className="overflow-hidden">
-        <div className="flex flex-col gap-3 border-b border-white/[0.06] px-5 py-4 sm:flex-row sm:items-start sm:justify-between">
+        <div className="flex flex-col gap-3 border-b border-line px-5 py-4 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="font-display text-sm font-semibold text-ink">Select competitors</h2>
@@ -584,9 +584,9 @@ export function ComparisonPage() {
                 return (
                   <span
                     key={id}
-                    className="inline-flex items-center gap-1.5 rounded-md border border-brand-400/20 bg-brand-400/[0.07] py-0.5 pr-0.5 pl-1.5 text-[11px] text-brand-100"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-line-strong bg-surface-feature py-0.5 pr-0.5 pl-1.5 text-[11px] font-medium text-ink"
                   >
-                    <span className="grid h-5 w-5 place-items-center rounded bg-brand-400/15 font-display text-[9px] font-semibold text-brand-200">
+                    <span className="grid h-5 w-5 place-items-center rounded bg-transparent font-display text-[9px] font-semibold text-ink">
                       {competitor ? initials(competitor.name) : '??'}
                     </span>
                     <span className="max-w-40 truncate">
@@ -595,7 +595,7 @@ export function ComparisonPage() {
                     <button
                       type="button"
                       onClick={() => toggle(id)}
-                      className="rounded p-0.5 text-brand-200/70 transition hover:bg-white/10 hover:text-brand-100"
+                      className="rounded p-0.5 text-ink/70 transition hover:bg-surface-soft hover:text-ink"
                       aria-label={`Remove ${competitor?.name ?? 'competitor'} from comparison`}
                     >
                       <X className="h-3 w-3" />
@@ -635,10 +635,10 @@ export function ComparisonPage() {
                       disabled={disabled}
                       aria-pressed={selected}
                       className={cn(
-                        'flex items-center gap-3 rounded-xl border p-3 text-left transition-all duration-200',
+                        'flex items-center gap-3 rounded-none border p-3 text-left transition-all duration-200',
                         selected
-                          ? 'border-brand-400/30 bg-brand-400/[0.07]'
-                          : 'border-white/[0.06] bg-white/[0.015] hover:border-white/[0.12] hover:bg-white/[0.035]',
+                          ? 'border-line bg-transparent'
+                          : 'border-line bg-surface-soft hover:border-line-strong hover:bg-surface-soft',
                         disabled && 'cursor-not-allowed opacity-45',
                       )}
                     >
@@ -656,8 +656,8 @@ export function ComparisonPage() {
                         className={cn(
                           'grid h-5 w-5 shrink-0 place-items-center rounded-md border transition-colors',
                           selected
-                            ? 'border-brand-400 bg-brand-400 text-[#03130f]'
-                            : 'border-white/15 bg-white/[0.02] text-transparent',
+                            ? 'border-ink bg-brand-400 text-ink'
+                            : 'border-line bg-surface-soft text-transparent',
                         )}
                         aria-hidden="true"
                       >
@@ -702,7 +702,7 @@ export function ComparisonPage() {
         <div className="space-y-4" aria-label="Loading comparison" role="status">
           <Card className="grid grid-cols-2 gap-3 p-4 sm:grid-cols-4">
             {Array.from({ length: 4 }).map((_, index) => (
-              <div key={index} className="space-y-2 rounded-xl border border-white/[0.06] p-3.5">
+              <div key={index} className="space-y-2 rounded-none border border-line p-3.5">
                 <Skeleton className="h-2.5 w-20" />
                 <Skeleton className="h-7 w-12" />
                 <Skeleton className="h-2.5 w-24" />
@@ -764,8 +764,8 @@ export function ComparisonPage() {
           </Card>
 
           {comparison.competitors.length === 1 ? (
-            <div className="flex items-start gap-2.5 rounded-xl border border-brand-400/15 bg-brand-400/[0.05] px-4 py-3 text-xs leading-5 text-brand-100/80">
-              <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-brand-300" aria-hidden="true" />
+            <div className="flex items-start gap-2.5 rounded-none border border-line bg-surface-feature px-4 py-3 text-xs leading-5 text-ink">
+              <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-ink" aria-hidden="true" />
               <p>
                 Comparing one competitor. Add another to see which services and technologies are
                 shared versus unique.

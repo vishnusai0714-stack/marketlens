@@ -16,7 +16,6 @@ import { Badge } from '../components/ui/badge';
 import { buttonStyles } from '../components/ui/button';
 import { Card, CardContent, CardHeader } from '../components/ui/card';
 import { EmptyState, ErrorState } from '../components/ui/empty-state';
-import { PageHeader } from '../components/ui/page-header';
 import { Skeleton } from '../components/ui/skeleton';
 import { useApiQuery } from '../hooks/use-api-query';
 import { useDocumentTitle } from '../hooks/use-document-title';
@@ -35,29 +34,29 @@ const STAT_CARDS: {
     key: 'competitors',
     label: 'Competitors tracked',
     icon: Building2,
-    iconClass: 'text-brand-300 bg-brand-400/10 border-brand-400/20',
-    glowClass: 'bg-brand-400/10',
+    iconClass: 'text-ink bg-surface-feature border-line-strong',
+    glowClass: 'bg-brand-200/30',
   },
   {
     key: 'industries',
     label: 'Industries mapped',
     icon: Layers3,
-    iconClass: 'text-sky-300 bg-sky-400/10 border-sky-400/20',
-    glowClass: 'bg-sky-400/10',
+    iconClass: 'text-ink-soft bg-transparent border-line',
+    glowClass: 'bg-accent-blue/5',
   },
   {
     key: 'services',
     label: 'Services catalogued',
     icon: Workflow,
-    iconClass: 'text-violet-300 bg-violet-400/10 border-violet-400/20',
-    glowClass: 'bg-violet-400/10',
+    iconClass: 'text-ink-soft bg-transparent border-line',
+    glowClass: 'bg-accent-purple/5',
   },
   {
     key: 'technologies',
     label: 'Technologies tracked',
     icon: Cpu,
-    iconClass: 'text-amber-300 bg-amber-400/10 border-amber-400/20',
-    glowClass: 'bg-amber-400/10',
+    iconClass: 'text-muted bg-transparent border-line',
+    glowClass: 'bg-accent-orange/5',
   },
 ];
 
@@ -109,24 +108,23 @@ function Onboarding() {
 
   return (
     <Card className="relative overflow-hidden">
-      <div className="surface-grid absolute inset-0 opacity-40" aria-hidden="true" />
       <div className="relative flex flex-col gap-6 p-6 sm:p-8 lg:flex-row lg:items-center lg:justify-between">
         <div className="max-w-xl">
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-brand-400/20 bg-brand-400/[0.07] px-3 py-1 text-[11px] font-medium text-brand-200">
+          <div className="label-mono mb-6 inline-flex items-center gap-2 rounded-full border border-line-strong px-3 py-1 text-muted">
             <Sparkles className="h-3 w-3" aria-hidden="true" />
             Your workspace is ready
           </div>
-          <h2 className="font-display text-2xl font-semibold tracking-tight text-ink">
+          <h2 className="font-display text-[28px] leading-[1.2] text-ink">
             Start mapping your market
           </h2>
-          <p className="mt-2 text-sm leading-6 text-muted">
+          <p className="mt-4 text-[15px] leading-7 text-muted">
             MarketLens turns scattered competitor research into a structured intelligence layer. Add
             your first profile to unlock the dashboard.
           </p>
-          <ol className="mt-5 space-y-2.5">
+          <ol className="mt-8 space-y-3">
             {steps.map((step, index) => (
-              <li key={step} className="flex items-start gap-2.5 text-xs leading-5 text-ink-soft">
-                <span className="mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-full border border-brand-400/25 bg-brand-400/10 text-[9px] font-semibold text-brand-300">
+              <li key={step} className="flex items-start gap-3 font-sans text-[14px] leading-6 text-muted">
+                <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full border border-line-strong font-mono text-[9px] text-ink">
                   {index + 1}
                 </span>
                 {step}
@@ -154,22 +152,57 @@ export function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        eyebrow="Intelligence overview"
-        title="The market, in focus."
-        description="A live view of the competitors, capabilities and categories you track across the workspace."
-        actions={
-          <>
-            <span className="hidden items-center rounded-lg border border-white/[0.07] bg-white/[0.025] px-3 py-2 text-[11px] text-muted sm:inline-flex">
+      <section className="border border-line bg-canvas">
+        <div className="grid gap-14 px-7 py-14 sm:px-12 sm:py-16 lg:grid-cols-[1.05fr_0.95fr] lg:items-start lg:gap-20 lg:px-16 lg:py-20">
+          <div>
+            <p className="label-mono text-muted">Intelligence overview</p>
+            <h1 className="mt-7 font-display text-[46px] leading-[1.02] text-ink sm:text-[66px]">
+              The market,
+              <br />
+              in focus.
+            </h1>
+            <p className="lead-serif mt-7 max-w-md">
+              A live view of the competitors, capabilities and categories you track across the
+              workspace.
+            </p>
+            <div className="mt-11 flex flex-wrap items-center gap-7">
+              <Link to="/competitors/new" className={buttonStyles({ size: 'lg' })}>
+                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                Add competitor
+              </Link>
+              <Link
+                to="/compare"
+                className="border-b border-line-strong pb-1 font-mono text-[10px] tracking-[0.22em] text-ink uppercase transition hover:border-ink"
+              >
+                Compare profiles
+              </Link>
+            </div>
+            <p className="mt-14 font-mono text-[9px] tracking-[0.24em] text-stone uppercase">
               {today()}
-            </span>
-            <Link to="/competitors/new" className={buttonStyles({ size: 'md' })}>
-              <Plus className="h-4 w-4" aria-hidden="true" />
-              Add competitor
-            </Link>
-          </>
-        }
-      />
+            </p>
+          </div>
+
+          <div className="border border-line">
+            <div className="flex items-center justify-between border-b border-line px-5 py-3 font-mono text-[9px] tracking-[0.2em] text-stone uppercase">
+              <span>Workspace telemetry</span>
+              <span className="text-ink">Live</span>
+            </div>
+            {[
+              { label: 'Competitors indexed', value: stats?.totals.competitors ?? 0 },
+              { label: 'Services mapped', value: stats?.totals.services ?? 0 },
+              { label: 'Technologies tracked', value: stats?.totals.technologies ?? 0 },
+            ].map((row) => (
+              <div
+                key={row.label}
+                className="flex items-baseline justify-between border-b border-line px-5 py-6 last:border-b-0"
+              >
+                <span className="label-mono text-muted">{row.label}</span>
+                <span className="font-display text-[30px] leading-none text-ink">{row.value}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
 
       {error ? (
         <Card>
@@ -190,20 +223,16 @@ export function DashboardPage() {
               };
 
               return (
-                <Card key={card.key} className="group relative overflow-hidden p-5">
-                  <div
-                    className={`absolute -top-8 -right-8 h-24 w-24 rounded-full blur-2xl transition-opacity group-hover:opacity-100 ${card.glowClass} opacity-60`}
-                    aria-hidden="true"
-                  />
+                <Card key={card.key} className="p-6">
                   <div className="relative flex items-start justify-between">
                     <p className="text-xs font-medium text-muted">{card.label}</p>
                     <span
-                      className={`grid h-8 w-8 place-items-center rounded-lg border ${card.iconClass}`}
+                      className={`grid h-8 w-8 place-items-center rounded-none border ${card.iconClass}`}
                     >
                       <card.icon className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
                     </span>
                   </div>
-                  <p className="relative mt-3 font-display text-[32px] leading-none font-semibold tracking-tight text-ink">
+                  <p className="relative mt-3 font-display text-[32px] leading-none font-medium tracking-tight text-ink">
                     {value}
                   </p>
                   <p className="relative mt-2.5 text-[11px] text-muted/80">{notes[card.key]}</p>
@@ -251,9 +280,9 @@ export function DashboardPage() {
                                 {service.count}
                               </span>
                             </div>
-                            <div className="h-1.5 overflow-hidden rounded-full bg-white/[0.06]">
+                            <div className="h-1.5 overflow-hidden rounded-full bg-surface-soft">
                               <div
-                                className="h-full rounded-full bg-gradient-to-r from-brand-500/70 to-brand-300 transition-[width] duration-700"
+                                className="h-full rounded-full bg-ink/60 transition-[width] duration-700"
                                 style={{
                                   width: `${Math.max(8, (service.count / maxServiceCount) * 100)}%`,
                                 }}
@@ -264,11 +293,11 @@ export function DashboardPage() {
                       </div>
                     )}
 
-                    <div className="mt-auto flex items-center justify-between border-t border-white/[0.06] pt-4 text-[11px] text-muted">
+                    <div className="mt-auto flex items-center justify-between border-t border-line pt-4 text-[11px] text-muted">
                       <span>{stats.totals.technologies} technologies tracked</span>
                       <Link
                         to="/competitors"
-                        className="inline-flex items-center gap-1 font-medium text-brand-300 transition hover:text-brand-200"
+                        className="inline-flex items-center gap-1 font-medium text-ink transition hover:text-ink"
                       >
                         Explore
                         <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
@@ -293,7 +322,7 @@ export function DashboardPage() {
                   }
                 />
                 <CardContent className="pt-4">
-                  <div className="divide-y divide-white/[0.05]">
+                  <div className="divide-y divide-line">
                     {stats.recentCompetitors.map((competitor) => (
                       <Link
                         key={competitor.id}
@@ -302,7 +331,7 @@ export function DashboardPage() {
                       >
                         <Avatar name={competitor.name} size="sm" />
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-[13px] font-medium text-ink transition group-hover:text-brand-200">
+                          <p className="truncate text-[13px] font-medium text-ink transition group-hover:text-ink">
                             {competitor.name}
                           </p>
                           <p className="truncate text-[11px] text-muted">
@@ -316,7 +345,7 @@ export function DashboardPage() {
                           {formatDate(competitor.createdAt)}
                         </span>
                         <ArrowUpRight
-                          className="h-3.5 w-3.5 shrink-0 text-muted/40 transition group-hover:text-brand-300"
+                          className="h-3.5 w-3.5 shrink-0 text-muted/40 transition group-hover:text-ink"
                           aria-hidden="true"
                         />
                       </Link>

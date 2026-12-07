@@ -45,7 +45,11 @@ export function Pagination({ meta, onPageChange }: PaginationProps) {
       <div className="hidden items-center gap-1 sm:flex">
         {pageNumbers(meta.page, meta.totalPages).map((page, index) =>
           page === 'ellipsis' ? (
-            <span key={`ellipsis-${index}`} className="px-2 text-xs text-muted" aria-hidden="true">
+            <span
+              key={`ellipsis-${index}`}
+              className="px-2 font-mono text-[10px] text-stone"
+              aria-hidden="true"
+            >
               …
             </span>
           ) : (
@@ -55,10 +59,10 @@ export function Pagination({ meta, onPageChange }: PaginationProps) {
               onClick={() => onPageChange(page)}
               aria-current={page === meta.page ? 'page' : undefined}
               className={cn(
-                'h-8 min-w-8 rounded-lg px-2 text-xs font-medium transition-colors',
+                'h-8 min-w-8 rounded-full px-2 font-mono text-[10px] tracking-[0.1em] transition-colors',
                 page === meta.page
-                  ? 'bg-brand-400/15 text-brand-200 ring-1 ring-brand-400/25'
-                  : 'text-muted hover:bg-white/[0.05] hover:text-ink',
+                  ? 'bg-ink text-canvas'
+                  : 'text-muted hover:bg-white/5 hover:text-ink',
               )}
             >
               {page}
@@ -67,7 +71,7 @@ export function Pagination({ meta, onPageChange }: PaginationProps) {
         )}
       </div>
 
-      <p className="text-xs text-muted sm:hidden">
+      <p className="font-mono text-[10px] tracking-[0.14em] text-muted uppercase sm:hidden">
         Page {meta.page} of {meta.totalPages}
       </p>
 

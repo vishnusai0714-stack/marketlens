@@ -1,10 +1,10 @@
-import { cn, avatarTone, initials } from '../../lib/utils';
+import { cn, initials } from '../../lib/utils';
 
 const SIZES = {
-  sm: 'h-8 w-8 rounded-lg text-[11px]',
-  md: 'h-10 w-10 rounded-xl text-xs',
-  lg: 'h-14 w-14 rounded-2xl text-base',
-  xl: 'h-16 w-16 rounded-2xl text-lg',
+  sm: 'h-8 w-8 text-[9px]',
+  md: 'h-10 w-10 text-[10px]',
+  lg: 'h-14 w-14 text-[12px]',
+  xl: 'h-16 w-16 text-[13px]',
 };
 
 interface AvatarProps {
@@ -18,9 +18,8 @@ export function Avatar({ name, size = 'md', className }: AvatarProps) {
     <div
       aria-hidden="true"
       className={cn(
-        'grid shrink-0 place-items-center bg-gradient-to-br font-display font-semibold tracking-wide ring-1',
+        'grid shrink-0 place-items-center rounded-none border border-line-strong bg-surface font-mono tracking-[0.14em] text-ink-soft',
         SIZES[size],
-        avatarTone(name),
         className,
       )}
     >

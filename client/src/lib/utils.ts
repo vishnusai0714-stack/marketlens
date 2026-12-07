@@ -25,12 +25,12 @@ export function initials(name: string): string {
 }
 
 const AVATAR_TONES = [
-  'from-brand-400/25 to-brand-400/5 text-brand-200 ring-brand-400/25',
-  'from-sky-400/25 to-sky-400/5 text-sky-200 ring-sky-400/25',
-  'from-violet-400/25 to-violet-400/5 text-violet-200 ring-violet-400/25',
-  'from-amber-400/25 to-amber-400/5 text-amber-200 ring-amber-400/25',
-  'from-rose-400/25 to-rose-400/5 text-rose-200 ring-rose-400/25',
-  'from-teal-400/25 to-teal-400/5 text-teal-200 ring-teal-400/25',
+  'from-brand-200 to-surface-feature text-brand-600 ring-brand-400/50',
+  'from-sky-100 to-sky-50 text-sky-700 ring-sky-200',
+  'from-violet-100 to-violet-50 text-violet-700 ring-violet-200',
+  'from-amber-100 to-amber-50 text-amber-700 ring-amber-200',
+  'from-rose-100 to-rose-50 text-rose-700 ring-rose-200',
+  'from-teal-100 to-teal-50 text-teal-700 ring-teal-200',
 ];
 
 export function avatarTone(name: string): string {

@@ -72,7 +72,7 @@ export function Modal({
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center p-4 sm:items-center sm:p-6">
       <div
-        className="animate-fade-in absolute inset-0 bg-canvas/80 backdrop-blur-sm"
+        className="animate-fade-in absolute inset-0 bg-black/85"
         onClick={onClose}
         aria-hidden="true"
       />
@@ -84,17 +84,17 @@ export function Modal({
         aria-describedby={description ? descriptionId : undefined}
         tabIndex={-1}
         className={cn(
-          'animate-fade-up relative w-full rounded-2xl border border-white/10 bg-raised p-5 shadow-[0_40px_100px_-30px_rgba(0,0,0,0.9)] outline-none sm:p-6',
+          'animate-fade-up relative w-full rounded-none border border-line-strong bg-surface p-6 outline-none sm:p-8',
           size === 'sm' ? 'max-w-md' : 'max-w-xl',
         )}
       >
-        <div className="flex items-start justify-between gap-4">
+        <div className="flex items-start justify-between gap-6">
           <div>
-            <h2 id={titleId} className="font-display text-lg font-semibold tracking-tight text-ink">
+            <h2 id={titleId} className="font-display text-[22px] leading-[1.2] text-ink">
               {title}
             </h2>
             {description ? (
-              <p id={descriptionId} className="mt-1 text-sm leading-6 text-muted">
+              <p id={descriptionId} className="mt-2 font-sans text-[15px] leading-6 text-muted">
                 {description}
               </p>
             ) : null}
@@ -102,14 +102,14 @@ export function Modal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-muted transition hover:bg-white/5 hover:text-ink"
+            className="rounded-full p-1.5 text-muted transition hover:text-ink"
             aria-label="Close dialog"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
-        {children ? <div className="mt-4">{children}</div> : null}
-        {footer ? <div className="mt-6 flex justify-end gap-2">{footer}</div> : null}
+        {children ? <div className="mt-6">{children}</div> : null}
+        {footer ? <div className="mt-8 flex justify-end gap-3">{footer}</div> : null}
       </div>
     </div>,
     document.body,

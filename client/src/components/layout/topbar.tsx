@@ -1,4 +1,4 @@
-import { ChevronRight, Menu, Plus, Search } from 'lucide-react';
+import { Menu, Plus, Search } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { buttonStyles } from '../ui/button';
@@ -47,12 +47,12 @@ export function Topbar({ onMenuClick }: TopbarProps) {
   };
 
   return (
-    <header className="sticky top-0 z-20 border-b border-white/[0.06] bg-canvas/75 backdrop-blur-xl">
-      <div className="flex h-16 items-center gap-3 px-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-20 border-b border-line bg-canvas/95 backdrop-blur-xl">
+      <div className="flex h-[72px] items-center gap-4 px-6 lg:px-10">
         <button
           type="button"
           onClick={onMenuClick}
-          className="rounded-lg p-2 text-muted transition hover:bg-white/[0.05] hover:text-ink lg:hidden"
+          className="rounded-full p-2 text-muted transition hover:text-ink lg:hidden"
           aria-label="Open navigation"
         >
           <Menu className="h-5 w-5" />
@@ -62,15 +62,18 @@ export function Topbar({ onMenuClick }: TopbarProps) {
           <Logo compact />
         </div>
 
-        <nav aria-label="Breadcrumb" className="hidden items-center gap-2 text-xs sm:flex">
-          <span className="text-muted/60">Workspace</span>
+        <nav
+          aria-label="Breadcrumb"
+          className="hidden items-center gap-3 font-mono text-[10px] tracking-[0.18em] uppercase sm:flex"
+        >
+          <span className="text-stone">Workspace</span>
           {crumbs.map((crumb, index) => (
-            <span key={`${crumb}-${index}`} className="flex items-center gap-2">
-              <ChevronRight className="h-3 w-3 text-muted/35" aria-hidden="true" />
+            <span key={`${crumb}-${index}`} className="flex items-center gap-3">
+              <span className="text-line-strong" aria-hidden="true">
+                /
+              </span>
               <span
-                className={
-                  index === crumbs.length - 1 ? 'font-medium text-ink-soft' : 'text-muted/70'
-                }
+                className={index === crumbs.length - 1 ? 'text-ink' : 'text-muted'}
                 aria-current={index === crumbs.length - 1 ? 'page' : undefined}
               >
                 {crumb}
@@ -79,28 +82,28 @@ export function Topbar({ onMenuClick }: TopbarProps) {
           ))}
         </nav>
 
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex items-center gap-4">
           <form onSubmit={onSubmit} className="relative hidden md:block" role="search">
             <Search
-              className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-muted"
+              className="pointer-events-none absolute top-1/2 left-0 h-3.5 w-3.5 -translate-y-1/2 text-stone"
               aria-hidden="true"
             />
             <input
               ref={searchRef}
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search competitors…"
+              placeholder="SEARCH COMPETITORS"
               aria-label="Search competitors"
-              className="h-9 w-44 rounded-xl border border-line bg-white/[0.025] pr-12 pl-9 text-xs text-ink placeholder:text-muted/60 transition focus:border-brand-400/40 focus:bg-white/[0.04] focus:outline-none focus:ring-2 focus:ring-brand-400/10 lg:w-64"
+              className="h-9 w-44 border-0 border-b border-line-strong bg-transparent pr-10 pl-6 font-mono text-[10px] tracking-[0.14em] text-ink uppercase placeholder:text-stone focus:border-ink focus:outline-none lg:w-64"
             />
-            <kbd className="pointer-events-none absolute top-1/2 right-2 hidden -translate-y-1/2 rounded border border-white/10 bg-white/[0.04] px-1.5 py-0.5 text-[9px] font-medium text-muted/70 lg:block">
+            <kbd className="pointer-events-none absolute top-1/2 right-0 hidden -translate-y-1/2 font-mono text-[9px] tracking-[0.1em] text-stone lg:block">
               ⌘K
             </kbd>
           </form>
 
           <Link
             to="/competitors"
-            className="rounded-lg p-2 text-muted transition hover:bg-white/[0.05] hover:text-ink md:hidden"
+            className="rounded-full p-2 text-muted transition hover:text-ink md:hidden"
             aria-label="Search competitors"
           >
             <Search className="h-4 w-4" />
@@ -108,23 +111,23 @@ export function Topbar({ onMenuClick }: TopbarProps) {
 
           <Link
             to="/competitors/new"
-            className={buttonStyles({ size: 'md', className: 'hidden sm:inline-flex' })}
+            className={buttonStyles({ size: 'sm', className: 'hidden sm:inline-flex' })}
           >
-            <Plus className="h-4 w-4" aria-hidden="true" />
+            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             Add competitor
           </Link>
           <Link
             to="/competitors/new"
-            className={buttonStyles({ size: 'icon', className: 'sm:hidden' })}
+            className={buttonStyles({ size: 'icon-sm', className: 'sm:hidden' })}
             aria-label="Add competitor"
           >
-            <Plus className="h-4 w-4" aria-hidden="true" />
+            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
 
-          <div className="mx-1 hidden h-6 w-px bg-white/[0.07] sm:block" aria-hidden="true" />
+          <div className="hidden h-6 w-px bg-line sm:block" aria-hidden="true" />
 
           <div
-            className="hidden h-8 w-8 place-items-center rounded-lg border border-white/10 bg-gradient-to-br from-white/[0.08] to-white/[0.02] font-display text-[10px] font-semibold text-ink-soft sm:grid"
+            className="hidden h-8 w-8 place-items-center border border-line-strong font-mono text-[9px] tracking-[0.1em] text-ink sm:grid"
             title="BASIXERA TECH workspace"
             aria-label="BASIXERA TECH workspace"
           >
