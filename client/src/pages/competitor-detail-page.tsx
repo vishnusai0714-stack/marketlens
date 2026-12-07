@@ -10,6 +10,7 @@ import {
   Globe2,
   MapPin,
   Pencil,
+  Plus,
   Trash2,
   Workflow,
 } from 'lucide-react';
@@ -25,8 +26,8 @@ import { Skeleton } from '../components/ui/skeleton';
 import { useToast } from '../components/ui/toast';
 import { useApiQuery } from '../hooks/use-api-query';
 import { useDocumentTitle } from '../hooks/use-document-title';
-import { ApiError, competitorsApi } from '../lib/api';
-import type { Competitor, TagRef } from '../lib/types';
+import { ApiError, competitorsApi, researchApi } from '../lib/api';
+import type { Competitor, ResearchNote, TagRef } from '../lib/types';
 import { formatDate, formatDateTime, hostname } from '../lib/utils';
 
 function TagList({ items, icon: Icon }: { items: TagRef[]; icon: typeof Workflow }) {
@@ -39,7 +40,7 @@ function TagList({ items, icon: Icon }: { items: TagRef[]; icon: typeof Workflow
       {items.map((item) => (
         <span
           key={item.id}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.03] px-2.5 py-1.5 text-xs text-ink-soft"
+          className="inline-flex items-center gap-1.5 rounded-none border border-line bg-surface-soft px-2.5 py-1.5 text-xs text-ink-soft"
         >
           <Icon className="h-3 w-3 text-muted/70" aria-hidden="true" />
           {item.name}
@@ -55,7 +56,7 @@ function DetailSkeleton() {
       <Skeleton className="h-4 w-40" />
       <Card className="p-6">
         <div className="flex items-start gap-4">
-          <Skeleton className="h-16 w-16 rounded-2xl" />
+          <Skeleton className="h-16 w-16 rounded-none" />
           <div className="flex-1 space-y-3">
             <Skeleton className="h-6 w-56" />
             <Skeleton className="h-3.5 w-80 max-w-full" />
@@ -105,6 +106,16 @@ export function CompetitorDetailPage() {
   }, [id]);
 
   useDocumentTitle(competitor?.name ?? 'Competitor profile');
+
+  const {
+    data: researchNotes,
+    loading: researchLoading,
+  } = useApiQuery<{ data: ResearchNote[] }>(
+    (signal) => researchApi.listNotes({ competitorId: id ?? '', page: 1, limit: 10 }, signal),
+    [id],
+  );
+
+  const evidenceCount = researchNotes?.data?.reduce((sum, note) => sum + note.evidence.length, 0) ?? 0;
 
   const copyId = async () => {
     if (!competitor) return;
@@ -185,7 +196,7 @@ export function CompetitorDetailPage() {
       <Card className="relative overflow-hidden">
         <div className="surface-grid absolute inset-0 opacity-30" aria-hidden="true" />
         <div
-          className="absolute -top-24 -right-16 h-64 w-64 rounded-full bg-brand-400/[0.06] blur-3xl"
+          className="absolute -top-24 -right-16 h-64 w-64 rounded-full bg-transparent blur-3xl"
           aria-hidden="true"
         />
         <div className="relative flex flex-col gap-5 p-6 lg:flex-row lg:items-start lg:justify-between">
@@ -203,7 +214,7 @@ export function CompetitorDetailPage() {
                   href={competitor.website}
                   target="_blank"
                   rel="noreferrer noopener"
-                  className="inline-flex items-center gap-1.5 text-ink-soft transition hover:text-brand-300"
+                  className="inline-flex items-center gap-1.5 text-ink-soft transition hover:text-ink"
                 >
                   <Globe2 className="h-3.5 w-3.5" aria-hidden="true" />
                   {hostname(competitor.website)}
@@ -277,7 +288,7 @@ export function CompetitorDetailPage() {
           <Card>
             <CardHeader title="Profile record" description="Structured source data for this profile." />
             <CardContent className="pt-3">
-              <dl className="divide-y divide-white/[0.05] text-xs">
+              <dl className="divide-y divide-line text-xs">
                 <div className="flex items-start justify-between gap-4 py-2.5">
                   <dt className="text-muted">Industry</dt>
                   <dd className="text-right font-medium text-ink-soft">{competitor.industry.name}</dd>
@@ -289,7 +300,7 @@ export function CompetitorDetailPage() {
                       href={competitor.website}
                       target="_blank"
                       rel="noreferrer noopener"
-                      className="inline-flex max-w-56 items-center gap-1 truncate font-medium text-brand-300 transition hover:text-brand-200"
+                      className="inline-flex max-w-56 items-center gap-1 truncate font-medium text-ink transition hover:text-ink"
                     >
                       <span className="truncate">{hostname(competitor.website)}</span>
                       <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -321,11 +332,11 @@ export function CompetitorDetailPage() {
                     <button
                       type="button"
                       onClick={() => void copyId()}
-                      className="rounded p-1 text-muted transition hover:bg-white/5 hover:text-ink"
+                      className="rounded p-1 text-muted transition hover:bg-surface-soft hover:text-ink"
                       aria-label="Copy record ID"
                     >
                       {copied ? (
-                        <Check className="h-3 w-3 text-brand-300" />
+                        <Check className="h-3 w-3 text-ink" />
                       ) : (
                         <Copy className="h-3 w-3" />
                       )}
@@ -338,12 +349,12 @@ export function CompetitorDetailPage() {
 
           <Card className="relative overflow-hidden">
             <div
-              className="absolute -right-8 -bottom-10 h-32 w-32 rounded-full bg-brand-400/[0.06] blur-2xl"
+              className="absolute -right-8 -bottom-10 h-32 w-32 rounded-full bg-transparent blur-2xl"
               aria-hidden="true"
             />
             <CardContent className="relative">
               <div className="flex items-center gap-2.5">
-                <span className="grid h-8 w-8 place-items-center rounded-lg border border-brand-400/20 bg-brand-400/10 text-brand-300">
+                <span className="grid h-8 w-8 place-items-center rounded-none border border-line bg-transparent text-ink">
                   <GitCompareArrows className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <p className="text-xs font-medium text-ink">Service comparison</p>
@@ -365,12 +376,77 @@ export function CompetitorDetailPage() {
               </div>
             </CardContent>
           </Card>
+
+          <Card>
+            <CardHeader
+              title="Research notes"
+              description={
+                competitor && researchNotes && researchNotes.data.length ? (
+                  <>
+                    {researchNotes.data.length} note{researchNotes.data.length === 1 ? '' : 's'} · {evidenceCount} evidence item{evidenceCount === 1 ? '' : 's'}
+                  </>
+                ) : (
+                  'No research notes yet'
+                )
+              }
+            />
+            <CardContent className="pt-4">
+              {researchLoading ? (
+                <div className="h-20"><Skeleton className="h-4 w-full" /></div>
+              ) : researchNotes && researchNotes.data.length > 0 ? (
+                <>
+                  <div className="mb-3 space-y-2">
+                    {researchNotes.data.map((note) => (
+                      <div key={note.id} className="p-2.5 rounded border border-line bg-surface-soft">
+                        <div className="flex items-start justify-between gap-2">
+                          <h3 className="text-sm font-medium text-ink truncate">{note.title}</h3>
+                          <Badge variant="outline" className="text-[10px]">{note.verification}</Badge>
+                        </div>
+                        <p className="mt-0.5 text-[11px] text-ink-soft line-clamp-2">{note.description}</p>
+                        <div className="mt-2 flex items-center gap-1 text-[10px] text-muted/60">
+                          <span>{note.origin}</span>
+                          <span aria-hidden="true">·</span>
+                          <span>{formatDate(note.createdAt)}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="border-t border-line pt-3">
+                    <Link
+                      to={`/research/notes?competitorId=${competitor.id}`}
+                      className={buttonStyles({ variant: 'secondary', size: 'sm' })}
+                    >
+                      View all research notes
+                    </Link>
+                  </div>
+                </>
+              ) : (
+                <EmptyState
+                  icon={Plus}
+                  title="No research notes"
+                  description="Add notes to capture research findings for this competitor."
+                  className="py-6"
+                />
+              )}
+              <div className="mt-4">
+                <Button
+                  size="sm"
+                  onClick={() => navigate(`/research/notes/create?competitorId=${competitor.id}`)}
+                  className="w-full"
+                >
+                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                  Add Research Note
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
         </div>
       </div>
 
       <ConfirmDialog
         open={deleteOpen}
         title="Delete competitor?"
+        warning="This action cannot be undone. All stored profile data and service relationships for this competitor will be removed."
         description={`You are about to permanently delete ${competitor.name}.`}
         busy={deleting}
         onClose={() => setDeleteOpen(false)}
